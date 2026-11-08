@@ -1,0 +1,16 @@
+# USB captures (large, machine-specific)
+*.pcap
+*.pcapng
+
+# Vendor firmware / tools — do not redistribute
+*.hex
+*.exe
+__pycache__/
+
+# Node / Tailwind build (styles.css is built in CI and by `npm run build`)
+node_modules/
+web/styles.css
+web/dist/
+
+# Local-only Python CLI — never published
+cli/
