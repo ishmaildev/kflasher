@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* committed light theme */
+    --bg: .978 .004 220; --surface: 1 0 0; --surface-2: .966 .006 220; --border: .895 .008 220;
+    --ink: .215 .012 222; --muted: .448 .014 222;
+    --primary: .52 .15 245; --primary-ink: 1 0 0;              /* FiiO azure (fills, white text) */
+    --primary-strong: .46 .14 248;                             /* deeper azure for small text / icons */
+    --phosphor: .83 .15 76;                                    /* amber phosphor (unused on the light display) */
+    --ok: .52 .13 150; --warn: .58 .13 42; --err: .55 .2 25;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-bg text-ink font-sans antialiased; }
+  * { border-color: oklch(var(--border)); }
+  [hidden] { display: none !important; }
+  ::selection { background: oklch(var(--primary)/.28); }
+}
+
+@layer components {
+  .panel { @apply bg-surface border border-line rounded-xl; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold
+    transition-[background,color,box-shadow,transform,filter] duration-150 ease-out select-none
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg
+    active:translate-y-px disabled:opacity-40 disabled:pointer-events-none; }
+  .btn-primary { @apply btn bg-primary text-primary-ink hover:brightness-110 shadow-sm; }
+  .btn-ghost { @apply btn bg-surface-2 text-ink border border-line hover:border-muted/50; }
+  .btn-sm { @apply px-3 py-2 text-[13px] rounded-md gap-1.5; }
+  .kvs { @apply grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 font-mono text-[13px]; }
+  .kvs dt { @apply text-muted; }
+  .kvs dd { @apply text-ink break-all; }
+  .glyph { @apply grid place-items-center size-6 shrink-0 rounded-full border text-[11px] font-mono font-semibold
+    border-line text-muted transition-colors; }
+  .glyph[data-state="active"] { @apply border-primary/60 text-primary-strong; }
+  .glyph[data-state="done"] { @apply bg-primary/20 border-primary/50 text-primary-strong; }
+  .glyph[data-state="error"] { @apply bg-err/15 border-err/40 text-err; }
+  .eyebrow { @apply font-mono text-[11px] uppercase tracking-[.2em] text-muted; }
+}
+
+/* sticky topbar lifts off the page once scrolled (neutral elevation, no glow) */
+.elevated { box-shadow: 0 1px 0 oklch(var(--border)), 0 8px 20px -14px oklch(0 0 0 / .25); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

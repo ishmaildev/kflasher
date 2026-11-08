@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kflasher — FiiO K11 R2R firmware updater</title>
+<meta name="description" content="Update FiiO K11 R2R firmware from the browser over WebHID — no Windows, no driver, no install.">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%232b74c9'/><path d='M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l0-8Z' fill='%23fff'/></svg>">
+<meta name="theme-color" content="#2b74c9">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="styles.css">
+<style>
+  #track{ transition: transform .5s cubic-bezier(.22,1,.36,1); will-change: transform; }
+  .slide{ scrollbar-gutter: stable; }
+  /* slide content fades/lifts in when it becomes the active step */
+  .slide > .inner{ opacity:.0; transform: translateY(8px); transition: opacity .45s ease-out .12s, transform .45s cubic-bezier(.22,1,.36,1) .12s; }
+  .slide[data-active="1"] > .inner{ opacity:1; transform: none; }
+</style>
+</head>
+<body class="h-dvh overflow-hidden bg-bg text-ink antialiased">
+  <div aria-hidden="true" class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-72"
+       style="background:radial-gradient(70% 100% at 50% 0,oklch(var(--primary)/.12),transparent 72%)"></div>
+
+  <div id="app" class="flex h-dvh flex-col">
+
+    <!-- header -->
+    <header class="shrink-0 border-b border-line bg-bg/90 backdrop-blur">
+      <div class="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 py-2.5">
+        <div class="flex items-center gap-2.5">
+          <span class="grid size-7 place-items-center rounded-lg bg-primary text-primary-ink shadow-sm">
+            <svg viewBox="0 0 24 24" class="size-4" fill="currentColor" aria-hidden="true"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l0-8Z"/></svg>
+          </span>
+          <span class="text-[15px] font-bold tracking-tight">Kflasher</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 rounded-full border border-line px-2.5 py-1">
+            <span id="connDot" class="relative flex size-2.5">
+              <span class="absolute inline-flex size-full rounded-full bg-muted/40"></span>
+              <span class="relative inline-flex size-2.5 rounded-full bg-muted/60"></span>
+            </span>
+            <span id="connState" class="font-mono text-[12px] text-muted">OFFLINE</span>
+            <button id="disconnect" class="ml-1 hidden font-mono text-[12px] text-muted hover:text-err disabled:opacity-40" disabled>✕</button>
+          </div>
+          <button id="consoleToggle" aria-label="Toggle console" class="rounded-md p-1.5 text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+            <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 17 6-6-6-6m8 14h8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <a href="https://github.com/ishmaildev" target="_blank" rel="noopener noreferrer" aria-label="GitHub — ishmaildev" class="rounded-md p-1.5 text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+            <svg viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.57.11.78-.25.78-.55 0-.27-.01-.98-.02-1.93-3.19.69-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.02 1.76 2.68 1.25 3.34.96.1-.74.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .3.2.67.79.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- step progress -->
+    <nav aria-label="Progress" class="shrink-0">
+      <div class="relative mx-auto flex max-w-xl items-center justify-between px-10 py-3">
+        <div class="absolute inset-x-12 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-line"></div>
+        <div class="absolute inset-x-12 top-1/2 h-0.5 -translate-y-1/2 overflow-hidden rounded-full">
+          <div id="progressFill" class="h-full w-0 rounded-full bg-primary transition-[width] duration-500 ease-out"></div>
+        </div>
+        <div class="relative z-10 rounded-full bg-bg p-0.5"><button id="g-prep"  data-step="0" class="glyph" data-state="active">1</button></div>
+        <div class="relative z-10 rounded-full bg-bg p-0.5"><button id="g-info"  data-step="1" class="glyph">2</button></div>
+        <div class="relative z-10 rounded-full bg-bg p-0.5"><button id="g-fw"    data-step="2" class="glyph">3</button></div>
+        <div class="relative z-10 rounded-full bg-bg p-0.5"><button id="g-flash" data-step="3" class="glyph">4</button></div>
+      </div>
+    </nav>
+
+    <!-- persistent device screen (OLED) -->
+    <div class="shrink-0 px-4 pb-1">
+      <div class="mx-auto max-w-xl overflow-hidden rounded-xl border border-line p-3.5"
+        style="background:oklch(1 0 0);box-shadow:inset 0 1px 0 oklch(1 0 0),inset 0 0 0 1px oklch(0 0 0/.04),inset 0 10px 24px -14px oklch(0 0 0/.18)">
+        <div class="font-mono">
+          <div class="flex items-center justify-between text-[11px] text-muted">
+            <span id="oledTag">K11&nbsp;R2R</span>
+            <span id="oledMode" class="font-semibold text-primary-strong">IAP</span>
+          </div>
+          <div class="mt-1.5 flex items-baseline justify-between gap-3">
+            <div id="oledMain" class="text-xl font-bold leading-none tracking-tight text-ink">— NO&nbsp;DEVICE —</div>
+            <div id="oledSub" class="shrink-0 text-right text-[12px] leading-tight text-muted">connect to begin</div>
+          </div>
+          <div id="oledBarWrap" class="mt-2.5 hidden">
+            <div class="h-2 overflow-hidden rounded-full bg-surface-2">
+              <div id="oledBar" class="h-full w-0 rounded-full bg-primary transition-[width] duration-150 ease-out"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- slides -->
+    <main class="relative flex-1 overflow-hidden">
+      <div id="track" class="flex h-full">
+
+        <!-- STEP 1 · connect -->
+        <section class="slide h-full w-full shrink-0 overflow-y-auto" data-active="1">
+          <div class="inner mx-auto flex min-h-full max-w-md flex-col justify-center gap-5 px-5 py-8">
+            <div>
+              <p class="eyebrow">Step 1 · Upgrade mode</p>
+              <h1 class="mt-2 text-2xl font-bold tracking-tight">Put your K11 in upgrade mode</h1>
+            </div>
+            <ol class="space-y-2.5 text-[14px] text-muted">
+              <li class="flex gap-3"><span class="font-mono text-primary-strong">1.</span><span>Hold the volume knob <b class="text-ink">~2&nbsp;seconds</b>.</span></li>
+              <li class="flex gap-3"><span class="font-mono text-primary-strong">2.</span><span>Turn to <b class="text-ink">UPDATE</b>, short-press, then choose <b class="text-ink">Y</b>.</span></li>
+              <li class="flex gap-3"><span class="font-mono text-primary-strong">3.</span><span>The screen shows <b class="text-ink">RETURN</b> — it's now in IAP mode.</span></li>
+            </ol>
+            <button id="connect" class="btn-primary w-full">
+              <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 7H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3m6-10h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-3M8 12h8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Connect device
+            </button>
+          </div>
+        </section>
+
+        <!-- STEP 2 · check link -->
+        <section class="slide h-full w-full shrink-0 overflow-y-auto">
+          <div class="inner mx-auto flex min-h-full max-w-md flex-col justify-center gap-5 px-5 py-8">
+            <div>
+              <p class="eyebrow">Step 2 · Verify</p>
+              <h1 class="mt-2 text-2xl font-bold tracking-tight">Check the link</h1>
+              <p class="mt-2 text-[14px] text-muted">A read-only handshake confirms the bootloader is responding before anything is written. Optional, but recommended.</p>
+            </div>
+            <button id="info" class="btn-ghost w-full" disabled>Read device info</button>
+            <dl id="inforows" class="kvs rounded-xl border border-line bg-surface-2/50 p-4" hidden></dl>
+          </div>
+        </section>
+
+        <!-- STEP 3 · firmware -->
+        <section class="slide h-full w-full shrink-0 overflow-y-auto">
+          <div class="inner mx-auto flex min-h-full max-w-md flex-col justify-center gap-5 px-5 py-8">
+            <div>
+              <p class="eyebrow">Step 3 · Firmware</p>
+              <h1 class="mt-2 text-2xl font-bold tracking-tight">Load firmware</h1>
+              <p class="mt-2 text-[14px] text-muted">Pick the official FiiO <code class="font-mono text-ink">.hex</code> for your unit. It must start at the app base — wrong images are rejected.</p>
+            </div>
+            <label id="drop" for="hex" class="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-line bg-surface-2/50 px-4 py-8 text-center transition-colors hover:border-primary/50 hover:bg-primary/5">
+              <svg viewBox="0 0 24 24" class="size-6 text-muted" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0 4 4m-4-4L8 7M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="text-[14px] text-muted"><b class="text-ink">Choose a .hex</b> or drop it here</span>
+              <span class="font-mono text-[11px] text-muted/80">k11R2R_app1_m79.hex</span>
+            </label>
+            <input type="file" id="hex" accept=".hex" class="sr-only" disabled>
+            <dl id="hexrows" class="kvs rounded-xl border border-line bg-surface-2/50 p-4" hidden></dl>
+          </div>
+        </section>
+
+        <!-- STEP 4 · write -->
+        <section class="slide h-full w-full shrink-0 overflow-y-auto">
+          <div class="inner mx-auto flex min-h-full max-w-md flex-col justify-center gap-5 px-5 py-8">
+            <div>
+              <p class="eyebrow">Step 4 · Write</p>
+              <h1 class="mt-2 text-2xl font-bold tracking-tight">Write it</h1>
+              <p class="mt-2 text-[14px] text-muted">Only the app region is erased — the bootloader survives, so a failed flash is always re-flashable. Don't disconnect mid-write.</p>
+            </div>
+
+            <div id="flashRow" class="flex flex-col gap-3">
+              <button id="flash" class="btn-primary w-full" disabled>
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l0-8Z" stroke-linejoin="round"/></svg>
+                Flash firmware
+              </button>
+              <details class="group rounded-lg border border-line px-3 py-2">
+                <summary class="cursor-pointer list-none text-[13px] text-muted hover:text-ink">Advanced ▾</summary>
+                <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted">
+                  <label class="inline-flex items-center gap-2"><input type="checkbox" id="jump" class="accent-[oklch(var(--primary))]"> jump after flash</label>
+                  <label class="inline-flex items-center gap-2">page <input type="number" id="pagesize" value="2048" min="256" step="256" class="w-20 rounded-md border border-line bg-surface-2 px-2 py-1 font-mono text-ink"></label>
+                </div>
+              </details>
+            </div>
+
+            <div id="confirmPanel" class="rounded-xl border border-warn/40 bg-warn/10 p-4" hidden>
+              <p class="text-sm font-semibold">Confirm flash</p>
+              <p id="confirmSummary" class="mt-1 font-mono text-[12px] text-muted"></p>
+              <p class="mt-2 text-[13px] text-ink/90">This erases the app region and writes the new image. Keep FiiO's tool as a fallback.</p>
+              <div class="mt-3 flex items-center gap-2">
+                <button id="confirmYes" class="btn-primary btn-sm">Confirm — write firmware</button>
+                <button id="confirmNo" class="btn-ghost btn-sm">Cancel</button>
+              </div>
+            </div>
+
+            <p id="status" class="text-sm font-semibold empty:hidden"></p>
+            <button id="again" class="btn-ghost btn-sm self-start" hidden>↻ Flash another</button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- footer nav -->
+    <footer id="nav" class="shrink-0 border-t border-line bg-bg px-4 py-3" style="padding-bottom:max(0.75rem,env(safe-area-inset-bottom))" hidden>
+      <div class="mx-auto flex max-w-xl items-center justify-between gap-3">
+        <button id="back" class="btn-ghost btn-sm" style="visibility:hidden">‹ Back</button>
+        <button id="next" class="btn-primary btn-sm" hidden>Continue ›</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- console overlay -->
+  <div id="consoleOverlay" class="fixed inset-x-0 bottom-0 z-30 hidden">
+    <div class="mx-auto max-w-xl overflow-hidden rounded-t-2xl border border-line bg-surface shadow-2xl">
+      <div class="flex items-center justify-between border-b border-line px-4 py-2.5">
+        <p class="eyebrow">Console</p>
+        <div class="flex items-center gap-3">
+          <button id="clearlog" class="font-mono text-[11px] text-muted hover:text-ink">clear</button>
+          <button id="consoleClose" class="font-mono text-[11px] text-muted hover:text-ink">close ✕</button>
+        </div>
+      </div>
+      <div id="log" class="h-56 overflow-auto bg-surface-2 px-4 py-3 font-mono text-[12px] leading-relaxed text-ink/80 whitespace-pre-wrap"></div>
+    </div>
+  </div>
+
+<script>
+"use strict";
+// ===== protocol constants (see ../docs/protocol.md) ========================
+const VID=0x28e9, PID=0x028b, APP_BASE=0x08008000;
+const WIRE_LEN=64, MARK_HOST=0x01, MARK_DEV=0x02;
+const C_INFO_A=1, C_ERASE=2, C_WRITE=3, C_JUMP=4, C_FLASHSZ=5;
+const CHUNK=WIRE_LEN-2;
+
+let device=null, outReportId=0, pending=null, fwLabel="FW", firmware=null;
+let step=0, busy=false;
+
+// ===== helpers =============================================================
+const $=id=>document.getElementById(id);
+function hx(n,w=8){ return "0x"+(n>>>0).toString(16).toUpperCase().padStart(w,"0"); }
+function toHex(u8){ return [...u8].map(b=>b.toString(16).padStart(2,"0")).join(""); }
+function log(msg,cls){ const d=$("log"); const s=document.createElement("span");
+  if(cls) s.className=cls; s.textContent=msg+"\n"; d.appendChild(s); d.scrollTop=d.scrollHeight; }
+function setStatus(t,tone){ const e=$("status");
+  e.textContent=t||""; e.className="text-sm font-semibold empty:hidden "+
+    ({ok:"text-ok",err:"text-err",work:"text-primary-strong"}[tone]||"text-ink"); }
+const LOG={ tx:"text-primary-strong", rx:"text-[oklch(.5_.17_300)]", ok:"text-ok", err:"text-err" };
+
+function oled(main, sub, {bar=null, mode=null}={}){
+  if(main!=null) $("oledMain").innerHTML=main;
+  if(sub!=null)  $("oledSub").textContent=sub;
+  if(mode!=null) $("oledMode").textContent=mode;
+  const w=$("oledBarWrap");
+  if(bar==null){ w.classList.add("hidden"); }
+  else{ w.classList.remove("hidden"); $("oledBar").style.width=bar+"%"; }
+}
+function glyph(id,state){ const g=$(id); if(!g) return; g.dataset.state=state;
+  g.innerHTML = state==="done"
+    ? '<svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    : (g.dataset.n||g.textContent); }
+function conn(id,on){ const e=$(id); if(e){ e.classList.toggle("bg-primary",on); e.classList.toggle("bg-line",!on); } }
+
+// ===== stepper =============================================================
+const MARKERS=["g-prep","g-info","g-fw","g-flash"];
+function updateProgress(){
+  MARKERS.forEach((id,i)=>{ const st=$(id).dataset.state;
+    if(i<step){ if(st!=="error") glyph(id,"done"); }
+    else if(i===step){ if(st!=="done"&&st!=="error") glyph(id,"active"); }
+    else { if(st!=="done") glyph(id,"idle"); } });
+  $("progressFill").style.width=(step/(MARKERS.length-1)*100)+"%";
+}
+function stepValid(n){
+  if(n===2) return !!(device);            // reached firmware: must be connected
+  if(n===3) return !!(firmware && firmware.start===APP_BASE);
+  return !!device;
+}
+function renderNav(){
+  $("nav").hidden = (step===0);              // nothing to navigate on the connect step
+  $("back").style.visibility = (step>0 && !busy) ? "visible" : "hidden";
+  const showNext = (step===1 || step===2);
+  const nx=$("next"); nx.hidden=!showNext;
+  nx.disabled = busy || (step===2 && !stepValid(3));
+}
+function goStep(n){
+  n=Math.max(0,Math.min(MARKERS.length-1,n));
+  if(n>step && !stepValid(n)) return;     // gate forward moves
+  step=n;
+  $("track").style.transform="translateX(-"+n*100+"%)";
+  [...$("track").children].forEach((s,i)=>{ s.dataset.active = i===n ? "1":"0"; if(i===n) s.scrollTop=0; });
+  updateProgress(); renderNav();
+}
+
+// ===== HID transport =======================================================
+function onInputReport(e){
+  const u8=new Uint8Array(e.data.buffer); let marker,payload;
+  if(e.reportId===MARK_DEV){ marker=MARK_DEV; payload=u8; } else { marker=u8[0]; payload=u8.subarray(1); }
+  log("  rx  id="+e.reportId+" ["+toHex(u8.subarray(0,8))+"…]", LOG.rx);
+  if(pending){ const p=pending; pending=null; p.resolve({marker,payload}); }
+}
+function armReceive(timeout){ return new Promise(resolve=>{
+  const t=setTimeout(()=>{ if(pending) pending=null; resolve(null); }, timeout);
+  pending={ resolve:v=>{ clearTimeout(t); resolve(v); } }; }); }
+async function sendRaw(cmd,payload){
+  const f=new Uint8Array(WIRE_LEN); f[0]=MARK_HOST; f[1]=cmd; if(payload) f.set(payload,2);
+  log("  tx  cmd="+cmd+" ["+toHex(f.subarray(0,11))+"…]", LOG.tx);
+  if(outReportId===0) await device.sendReport(0,f); else await device.sendReport(outReportId,f.subarray(1));
+}
+async function xfer(cmd,payload=null,read=true,timeout=2000){
+  const p=read?armReceive(timeout):null; await sendRaw(cmd,payload); return read?await p:null;
+}
+
+// ===== Intel HEX ===========================================================
+function parseHex(text){
+  const mem=new Map(); let base=0;
+  for(const raw of text.split(/\r?\n/)){
+    const ln=raw.trim(); if(!ln.startsWith(":")) continue;
+    const b=[]; for(let i=1;i<ln.length;i+=2) b.push(parseInt(ln.substr(i,2),16));
+    const n=b[0],addr=(b[1]<<8)|b[2],rt=b[3];
+    if((b.reduce((a,x)=>a+x,0)&0xff)!==0) throw new Error("bad checksum: "+ln);
+    if(rt===0){ for(let i=0;i<n;i++) mem.set(base+addr+i,b[4+i]); }
+    else if(rt===4){ base=((b[4]<<8)|b[5])<<16; }
+    else if(rt===2){ base=((b[4]<<8)|b[5])<<4; }
+    else if(rt===1){ break; }
+  }
+  if(!mem.size) throw new Error("no data records");
+  const a=[...mem.keys()], lo=Math.min(...a), hi=Math.max(...a);
+  const data=new Uint8Array(hi-lo+1).fill(0xff); for(const [k,v] of mem) data[k-lo]=v;
+  return {start:lo,data};
+}
+
+// ===== device lifecycle ====================================================
+function renderDev(){
+  outReportId=0;
+  for(const c of device.collections||[]){ for(const r of c.outputReports||[]){ if(r.reportId) outReportId=r.reportId; } }
+}
+function setConnected(on){
+  $("connDot").innerHTML = on
+    ? '<span class="absolute inline-flex size-full rounded-full bg-ok/60 motion-safe:animate-ping"></span><span class="relative inline-flex size-2.5 rounded-full bg-ok"></span>'
+    : '<span class="absolute inline-flex size-full rounded-full bg-muted/40"></span><span class="relative inline-flex size-2.5 rounded-full bg-muted/60"></span>';
+  $("connState").textContent = on?"ONLINE":"OFFLINE";
+  $("connState").className = "font-mono text-[12px] "+(on?"text-ok":"text-muted");
+  $("disconnect").classList.toggle("hidden",!on); $("disconnect").disabled=!on;
+  $("info").disabled=!on; $("hex").disabled=!on;
+  $("drop").classList.toggle("pointer-events-none",!on); $("drop").classList.toggle("opacity-50",!on);
+  glyph("g-prep", on?"done":"active");
+  if(on){ oled("READY", "GD32 IAP · FS mode", {mode:"IAP"}); }
+  else{ oled("— NO&nbsp;DEVICE —","connect to begin",{mode:"IAP"}); firmware=null; $("hexrows").hidden=true; $("inforows").hidden=true; glyph("g-info","idle"); glyph("g-fw","idle"); glyph("g-flash","idle"); }
+  refreshFlash();
+  if(on){ if(step===0) goStep(1); }
+  else { if(!busy && step>0) goStep(0); else { updateProgress(); renderNav(); } }
+}
+async function connect(){
+  try{
+    let devs=(await navigator.hid.getDevices()).filter(d=>d.vendorId===VID&&d.productId===PID);
+    if(!devs.length) devs=await navigator.hid.requestDevice({filters:[{vendorId:VID,productId:PID}]});
+    if(!devs.length){ log("No device selected.",LOG.err); return; }
+    device=devs[0]; if(!device.opened) await device.open(); device.oninputreport=onInputReport;
+    renderDev(); setConnected(true);
+    log("connected · "+(device.productName||"device")+" · out reportId="+outReportId, LOG.ok);
+  }catch(e){ log("connect failed: "+e.message, LOG.err); }
+}
+async function disconnect(){ try{ if(device&&device.opened) await device.close(); }catch{} device=null; setConnected(false); log("disconnected"); }
+
+// ===== read-only info ======================================================
+async function readInfo(){
+  const box=$("inforows"); box.hidden=false; box.innerHTML="";
+  const add=(k,v)=>{ box.insertAdjacentHTML("beforeend",`<dt>${k}</dt><dd>${v}</dd>`); };
+  try{
+    const r5=await xfer(C_FLASHSZ);
+    if(r5&&r5.marker===MARK_DEV){ const dv=new DataView(r5.payload.buffer,r5.payload.byteOffset); add("min write addr", hx(dv.getUint32(0,true))); }
+    else add("cmd 5", r5?("marker "+r5.marker):"no response");
+    const r1=await xfer(C_INFO_A);
+    add("info", r1&&r1.marker===MARK_DEV?toHex(r1.payload.subarray(0,16)):"none");
+    glyph("g-info","done"); oled("LINK OK","device responding"); log("info read OK", LOG.ok);
+  }catch(e){ add("error",e.message); glyph("g-info","error"); oled("LINK ERR",e.message); log("info failed: "+e.message, LOG.err); }
+}
+
+// ===== flash ===============================================================
+function flashIntent(){
+  if(!firmware){ setStatus("Load a .hex first.","err"); return; }
+  const pageSize=parseInt($("pagesize").value,10)||2048; const {start,data}=firmware;
+  if(start!==APP_BASE){ setStatus("Start "+hx(start)+" ≠ app base "+hx(APP_BASE)+" — not a K11 R2R image.","err"); return; }
+  const npages=Math.ceil(data.length/pageSize);
+  if(npages>255){ setStatus("page count "+npages+" > 255 — wrong page size?","err"); return; }
+  setStatus("");
+  $("confirmSummary").textContent="Erase "+npages+" pages × "+pageSize+" B · write "+data.length+" B → "+hx(start);
+  $("flashRow").hidden=true; $("confirmPanel").hidden=false;
+}
+function flashCancel(){ $("confirmPanel").hidden=true; $("flashRow").hidden=false; }
+
+async function doFlash(){
+  $("confirmPanel").hidden=true;
+  const pageSize=parseInt($("pagesize").value,10)||2048; const {start,data}=firmware;
+  const npages=Math.ceil(data.length/pageSize);
+  setBusy(true); glyph("g-flash","active");
+  try{
+    setStatus("Erasing…","work"); oled("ERASING…", fwLabel+" · "+npages+" pages", {bar:0, mode:"WRITE"});
+    const pl=new Uint8Array(9); const dv=new DataView(pl.buffer);
+    dv.setUint32(0,start,true); pl[4]=npages; dv.setUint32(5,data.length,true);
+    const er=await xfer(C_ERASE,pl,true,10000);
+    if(!(er&&er.marker===MARK_DEV&&er.payload[0]===0x01)) throw new Error("erase failed: "+(er?toHex(er.payload.subarray(0,4)):"no response"));
+    log("erased "+npages+" pages", LOG.ok);
+
+    setStatus("Writing…","work");
+    for(let off=0; off<data.length; off+=CHUNK){
+      await xfer(C_WRITE, data.subarray(off,off+CHUNK), false);
+      if((off%(CHUNK*32))===0 || off+CHUNK>=data.length){
+        const pct=Math.min(100,Math.round((off+CHUNK)/data.length*100));
+        setStatus("Writing… "+pct+"%","work"); oled("WRITE "+pct+"%", (off+CHUNK>=data.length?data.length:off+CHUNK)+" / "+data.length+" B", {bar:pct});
+      }
+    }
+    const fin=await armReceive(5000);
+    if(!(fin&&fin.marker===MARK_DEV&&fin.payload[0]===0x02)) throw new Error("final status not OK: "+(fin?toHex(fin.payload.subarray(0,4)):"no response")+" — do NOT power off; re-enter upgrade mode and retry");
+    log("write verified (status 02 02)", LOG.ok);
+    if($("jump").checked){ await xfer(C_JUMP,null,false); log("jump (cmd 4) sent", LOG.ok); }
+    glyph("g-flash","done"); oled("DONE ✓", "verified · "+fwLabel, {bar:100});
+    setStatus("Done ✓  On the K11: short-press the knob → Y to exit upgrade mode.","ok");
+    $("again").hidden=false;
+  }catch(e){
+    glyph("g-flash","error"); oled("FLASH ERR", e.message.slice(0,42)); setStatus("Flash error: "+e.message,"err"); log("FLASH ERROR: "+e.message, LOG.err);
+  }finally{ setBusy(false); $("flashRow").hidden=false; }
+}
+
+function setBusy(b){ busy=b; for(const id of ["connect","disconnect","info","hex","flash"]){ const e=$(id); if(e) e.disabled=b; } if(!b) setConnected(!!device); renderNav(); }
+function refreshFlash(){ $("flash").disabled=!(device&&firmware); renderNav(); }
+
+async function loadHex(f){
+  if(!f) return;
+  try{
+    firmware=parseHex(await f.text());
+    const m=f.name.match(/([mv]\d+)/i); fwLabel=m?m[1].toUpperCase():"FW";
+    const box=$("hexrows"); box.hidden=false; box.innerHTML="";
+    const add=(k,v,tone)=>{ box.insertAdjacentHTML("beforeend",`<dt>${k}</dt><dd class="${tone?'text-'+tone:''}">${v}</dd>`); };
+    add("file",f.name); add("start",hx(firmware.start));
+    add("size",firmware.data.length+" B · "+(firmware.data.length/1024).toFixed(1)+" KB");
+    const good=firmware.start===APP_BASE;
+    add("image", good?"app base ✓":"⚠ ≠ "+hx(APP_BASE), good?"ok":"err");
+    glyph("g-fw", good?"done":"error");
+    if(good) oled(fwLabel+" READY", (firmware.data.length/1024).toFixed(0)+" KB · ready");
+    log("loaded "+f.name+" · "+firmware.data.length+" bytes @ "+hx(firmware.start), LOG.ok);
+  }catch(e){ firmware=null; glyph("g-fw","error"); log("HEX parse error: "+e.message, LOG.err); }
+  refreshFlash();
+}
+
+// ===== wire up =============================================================
+if(!("hid" in navigator)){
+  const c=$("connect"); c.disabled=true;
+  c.innerHTML='<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke-linecap="round" stroke-linejoin="round"/></svg> Browser not supported — use Chrome or Edge';
+  oled("UNSUPPORTED","needs WebHID",{mode:"—"});
+}else{
+  for(const id of MARKERS) $(id).dataset.n=$(id).textContent;
+  $("connect").onclick=connect; $("disconnect").onclick=disconnect; $("info").onclick=readInfo;
+  $("flash").onclick=flashIntent; $("confirmYes").onclick=doFlash; $("confirmNo").onclick=flashCancel;
+  $("again").onclick=()=>location.reload();
+  $("clearlog").onclick=()=>{ $("log").textContent=""; };
+  $("hex").onchange=ev=>loadHex(ev.target.files[0]);
+  $("back").onclick=()=>{ if(!busy) goStep(step-1); };
+  $("next").onclick=()=>goStep(step+1);
+  // progress markers: go back to a completed step only
+  MARKERS.forEach((id,i)=>{ $(id).onclick=()=>{ if(!busy && i<step) goStep(i); }; });
+  // console overlay
+  const ov=$("consoleOverlay");
+  $("consoleToggle").onclick=()=>ov.classList.toggle("hidden");
+  $("consoleClose").onclick=()=>ov.classList.add("hidden");
+  // drag + drop
+  const drop=$("drop");
+  ["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("border-primary/60","bg-primary/5");}));
+  ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("border-primary/60","bg-primary/5");}));
+  drop.addEventListener("drop",e=>{ if(device&&e.dataTransfer.files[0]) loadHex(e.dataTransfer.files[0]); });
+  navigator.hid.addEventListener("disconnect",e=>{ if(device&&e.device===device) disconnect(); });
+  setConnected(false);
+  goStep(0);
+  log("ready. Put the K11 in upgrade mode, then Connect.");
+}
+</script>
+</body>
+</html>

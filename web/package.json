@@ -1,0 +1,13 @@
+{
+  "name": "kflasher-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build the production CSS for the Kflasher WebHID page",
+  "scripts": {
+    "build": "tailwindcss -i ./src/input.css -o ./styles.css --minify",
+    "watch": "tailwindcss -i ./src/input.css -o ./styles.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.16"
+  }
+}
