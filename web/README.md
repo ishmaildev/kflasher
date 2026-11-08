@@ -5,10 +5,12 @@ Flashes FiiO K11 R2R firmware straight from a Chromium browser over
 driver — the page talks to the device's GD32 USB HID IAP bootloader directly.
 The protocol it speaks is documented in [`../docs/protocol.md`](../docs/protocol.md).
 
+Live at **[kflasher.ishmail.dev](https://kflasher.ishmail.dev)**.
+
 ## Use it
 
-1. Open the page in **Chrome, Edge, or another Chromium browser** (WebHID is not
-   in Firefox or Safari).
+1. Open [kflasher.ishmail.dev](https://kflasher.ishmail.dev) in **Chrome, Edge, or
+   another Chromium browser** (WebHID is not in Firefox or Safari).
 2. Put the K11 into upgrade mode so it enumerates as **GD32 USB IAP in FS Mode**
    (VID `0x28E9`, PID `0x028B`).
 3. Click **Connect**, pick the device in the browser prompt.

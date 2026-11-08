@@ -5,6 +5,8 @@ Reverse-engineering notes and a cross-platform firmware updater for the
 this repo documents how it works and provides a browser-based flasher that runs
 anywhere Chromium does.
 
+**▶ Live flasher: [kflasher.ishmail.dev](https://kflasher.ishmail.dev)**
+
 ## Layout
 
 | Folder                   | What                                                           |
@@ -24,8 +26,8 @@ anywhere Chromium does.
 ### `web/`
 
 **Kflasher** flashes K11 firmware from a Chromium browser over WebHID — no
-install, no driver. See [`web/README.md`](web/README.md) for use, build, and
-deploy.
+install, no driver. Hosted at **[kflasher.ishmail.dev](https://kflasher.ishmail.dev)**.
+See [`web/README.md`](web/README.md) for use, build, and deploy.
 
 ## Safety
 
