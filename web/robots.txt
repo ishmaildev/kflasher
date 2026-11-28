@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kflasher.ishmail.dev/sitemap.xml

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kflasher — FiiO K11 R2R firmware updater</title>
 <meta name="description" content="Update FiiO K11 R2R firmware from the browser over WebHID — no Windows, no driver, no install.">
+<link rel="canonical" href="https://kflasher.ishmail.dev/">
 
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%232b74c9'/><path d='M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l0-8Z' fill='%23fff'/></svg>">
 <meta name="theme-color" content="#2b74c9">
@@ -22,6 +23,19 @@
 <meta name="twitter:title" content="Kflasher — FiiO K11 R2R firmware updater">
 <meta name="twitter:description" content="Flash FiiO K11 R2R firmware from your browser — no Windows, no driver, no install.">
 <meta name="twitter:image" content="https://kflasher.ishmail.dev/og.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Kflasher",
+  "description": "Browser-based firmware updater for the FiiO K11 R2R DAC. Flashes official firmware over WebHID on Linux, macOS, and Windows — no vendor tool, no driver, no install.",
+  "url": "https://kflasher.ishmail.dev/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any (Chromium browser with WebHID)",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +55,10 @@
        style="background:radial-gradient(70% 100% at 50% 0,oklch(var(--primary)/.12),transparent 72%)"></div>
 
   <div id="app" class="flex h-dvh flex-col">
+    <div class="sr-only">
+      <h1>Flash FiiO K11 R2R firmware from your browser</h1>
+      <p>Kflasher is a browser-based firmware updater for the FiiO K11 R2R DAC. It flashes the official firmware over WebHID on Linux, macOS, and Windows — no Windows-only vendor tool, no driver, and nothing to install.</p>
+    </div>
 
     <!-- header -->
     <header class="shrink-0 border-b border-line bg-bg/90 backdrop-blur">
@@ -115,7 +133,7 @@
           <div class="inner mx-auto flex min-h-full max-w-md flex-col justify-center gap-5 px-5 py-8">
             <div>
               <p class="eyebrow">Step 1 · Upgrade mode</p>
-              <h1 class="mt-2 text-2xl font-bold tracking-tight">Put your K11 in upgrade mode</h1>
+              <h2 class="mt-2 text-2xl font-bold tracking-tight">Put your K11 in upgrade mode</h2>
             </div>
             <ol class="space-y-2.5 text-[14px] text-muted">
               <li class="flex gap-3"><span class="font-mono text-primary-strong">1.</span><span>Hold the volume knob <b class="text-ink">~2&nbsp;seconds</b>.</span></li>
@@ -134,7 +152,7 @@
           <div class="inner mx-auto flex min-h-full max-w-md flex-col justify-center gap-5 px-5 py-8">
             <div>
               <p class="eyebrow">Step 2 · Verify</p>
-              <h1 class="mt-2 text-2xl font-bold tracking-tight">Check the link</h1>
+              <h2 class="mt-2 text-2xl font-bold tracking-tight">Check the link</h2>
               <p class="mt-2 text-[14px] text-muted">A read-only handshake confirms the bootloader is responding before anything is written. Optional, but recommended.</p>
             </div>
             <button id="info" class="btn-ghost w-full" disabled>Read device info</button>
@@ -147,7 +165,7 @@
           <div class="inner mx-auto flex min-h-full max-w-md flex-col justify-center gap-5 px-5 py-8">
             <div>
               <p class="eyebrow">Step 3 · Firmware</p>
-              <h1 class="mt-2 text-2xl font-bold tracking-tight">Load firmware</h1>
+              <h2 class="mt-2 text-2xl font-bold tracking-tight">Load firmware</h2>
               <p class="mt-2 text-[14px] text-muted">Pick the official FiiO <code class="font-mono text-ink">.hex</code> for your unit. It must start at the app base — wrong images are rejected.</p>
             </div>
             <label id="drop" for="hex" class="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-line bg-surface-2/50 px-4 py-8 text-center transition-colors hover:border-primary/50 hover:bg-primary/5">
@@ -165,7 +183,7 @@
           <div class="inner mx-auto flex min-h-full max-w-md flex-col justify-center gap-5 px-5 py-8">
             <div>
               <p class="eyebrow">Step 4 · Write</p>
-              <h1 class="mt-2 text-2xl font-bold tracking-tight">Write it</h1>
+              <h2 class="mt-2 text-2xl font-bold tracking-tight">Write it</h2>
               <p class="mt-2 text-[14px] text-muted">Only the app region is erased — the bootloader survives, so a failed flash is always re-flashable. Don't disconnect mid-write.</p>
             </div>
 
