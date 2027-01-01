@@ -31,11 +31,8 @@ See [`web/README.md`](web/README.md) for use, build, and deploy.
 
 ## Status
 
-- The protocol has flashed firmware **M79** onto a real K11 R2R, using a
-  command-line client on Windows.
-- The browser flasher sends the same commands and is tested against a simulated
-  device, but **hasn't been confirmed on real hardware yet**. Linux and macOS are
-  untested too. Reports are welcome in the issues.
+- The browser flasher has successfully flashed firmware **M79** onto a real K11 R2R.
+- Linux and macOS haven't been confirmed yet. Reports are welcome in the issues.
 
 ## Safety
 
