@@ -59,7 +59,7 @@ Mode`, usage page 1 / usage 0**.
 | `0x02` | **erase** | addr LE `[2:6]`, page count `[6]`, size LE `[7:11]` | `[0]=0x02, [1]=0x01` = OK |
 | `0x03` | **write data** | firmware bytes `[2..63]`, **62 bytes** per report | *(none — streamed)* |
 | `0x04` | **jump / leave IAP** | — | runs the application |
-| `0x05` | get flash size | — | `[0]=0x02`, u32 @ `[1]` |
+| `0x05` | get min write address | — | `[0]=0x02`, u32 LE @ `[1]` (`0x08008000` on the K11 R2R) |
 | `0x06` | get info B | — | `[0]=0x02`, 16 bytes @ `[1]` (option/ID) — ⚠ **unanswered on the K11, see note** |
 | *(read)* | final status | *(ReadFile only)* | `[0]=0x02, [1]=0x02` = success |
 
@@ -75,13 +75,13 @@ Notes:
   (`ERROR_IO_PENDING` / `0x3E5`), which jams the `erase` and `write` reports that
   follow and makes the flash fail until the device re-enters upgrade mode. `0x06`
   appears in the official tool, but the K11 leaves it unanswered — read identity
-  with `0x05` + `0x01` only. (Hardware-confirmed: `k11flash` was reduced to
-  cmd 5 + cmd 1 after cmd 6 wedged the pipe.)
+  with `0x05` + `0x01` only. (Seen on hardware from a Windows `hidapi` client.)
 
 ## Flash sequence
 
 1. Put device in upgrade mode; open the HID device (UsagePage 1 / Usage 0, report ID 1).
-2. *(optional)* `0x05` flash size and `0x01` info — **not `0x06`** (it hangs the
+2. `0x05` min write address, expect `0x08008000` (the official tool sends this
+   right before erasing). `0x01` info is optional; **don't send `0x06`** (it hangs the
    OUT endpoint on the K11; see the note under Commands).
 3. `0x02` **erase**(start = `0x08008000`, page count, size).
 4. `0x03` **write data** — stream the firmware in `reportLen − 2` byte chunks.
@@ -108,7 +108,7 @@ flashing M79 to a real K11 R2R:
   **95 pages**, size 192912.
 - `write` reports carry **62 data bytes**; first bytes `10 B4 00 20 E1 81 00 08`
   = initial SP `0x2000B410` + reset vector `0x080081E1` (the firmware's own
-  vector table). `k11flash` reproduces these commands byte-for-byte.
+  vector table).
 - final status `02 02` = success; no jump command in the official flow.
 
 ## Source functions (GD32_MCU_HID_IAP_Programmer.exe)
@@ -123,6 +123,6 @@ flashing M79 to a real K11 R2R:
 | `FUN_0042ec60` | cmd `0x02` erase |
 | `FUN_0042ee20` | cmd `0x03` write data |
 | `FUN_00404e00` | cmd `0x04` jump / leave IAP |
-| `FUN_0042eab0` | cmd `0x05` get flash size |
+| `FUN_0042eab0` | cmd `0x05` get min write address |
 | `FUN_0042e960` | cmd `0x06` get info B |
 | `FUN_0042ef00` | read final status (`02 02`) |

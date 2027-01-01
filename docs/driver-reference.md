@@ -243,11 +243,9 @@ Consequences:
 - **This is not the physical knob.** The feature-unit volume is a digital stage
   inside the DAC (64 steps, −63…0 dB). The front knob is a separate downstream
   stage (~112 steps) and cannot be moved by software.
-- **Bus unit vs. hardware grid.** The host sends volume in UAC2 units of 1/256 dB
-  (signed 16-bit — see [Verified by USB capture](#verified-by-usb-capture)), but
-  the DAC quantizes to its 64-step, 1 dB grid. So sub-dB requests snap to the
-  nearest step (e.g. −3.0 and −3.4 dB land on the same −3 dB step); the captured
-  writes are whole-dB only because Windows stepped the slider on that same grid.
+- **Bus unit vs. reported step.** Volume travels in UAC2 units of 1/256 dB (see
+  [Verified by USB capture](#verified-by-usb-capture)), while the device reports a
+  1 dB step. How it handles values between steps wasn't tested.
 - **Attenuation below 0 dB is digital.** Values under 0 dB discard resolution
   (quieter, slightly reduced effective bit depth). Keeping the USB/software
   volume at 0 dB and using the knob avoids this.
