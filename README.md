@@ -2,8 +2,8 @@
 
 Reverse-engineering notes and a cross-platform firmware updater for the
 **FiiO K11 R2R** DAC/amp. FiiO ships firmware updates as a Windows-only tool;
-this repo documents how it works and provides a browser-based flasher that runs
-anywhere Chromium does.
+this repo documents how it works and provides a browser-based flasher for desktop
+Chromium browsers (Chrome, Edge, Brave, Opera).
 
 **▶ Live flasher: [kflasher.ishmail.dev](https://kflasher.ishmail.dev)**
 
@@ -29,11 +29,24 @@ anywhere Chromium does.
 install, no driver. Hosted at **[kflasher.ishmail.dev](https://kflasher.ishmail.dev)**.
 See [`web/README.md`](web/README.md) for use, build, and deploy.
 
+## Status
+
+- The protocol has flashed firmware **M79** onto a real K11 R2R, using a
+  command-line client on Windows.
+- The browser flasher sends the same commands and is tested against a simulated
+  device, but **hasn't been confirmed on real hardware yet**. Linux and macOS are
+  untested too. Reports are welcome in the issues.
+
 ## Safety
 
-The flasher writes only the application region; the 32 KB bootloader is never
-touched, so a bad flash is recoverable by re-entering upgrade mode. Firmware
+Flash at your own risk. This is for the **K11 R2R only**, not the regular K11.
+The flasher writes only the application region and leaves the 32 KB bootloader
+alone, so a failed flash should be recoverable from upgrade mode. Firmware
 `.hex` files are **not** redistributed here — use the official FiiO release for
 your unit.
+
+## License
+
+[MIT](LICENSE)
 
 > Not affiliated with or endorsed by FiiO.
