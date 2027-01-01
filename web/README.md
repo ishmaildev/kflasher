@@ -14,9 +14,10 @@ Live at **[kflasher.ishmail.dev](https://kflasher.ishmail.dev)**.
 2. Put the K11 into upgrade mode so it enumerates as **GD32 USB IAP in FS Mode**
    (VID `0x28E9`, PID `0x028B`).
 3. Click **Connect**, pick the device in the browser prompt.
-4. Load the `.hex` from FiiO's K11 R2R firmware package, confirm, flash. It takes
-   about two minutes.
-5. When it's done, short-press the K11's knob → **Y** to restart.
+4. Download the official firmware with the button on the page, then drop the zip
+   onto it. You can also load your own `.hex`.
+5. Confirm and flash. It takes about two minutes.
+6. When it's done, short-press the K11's knob → **Y** to restart.
 
 WebHID needs a **secure context** — serve over `https://` or `http://localhost`.
 Opening `index.html` as a `file://` URL will not work.
@@ -34,19 +35,28 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 Then unplug the K11, plug it back in, and enter upgrade mode again. Snap and
 Flatpak browsers may still be blocked by their sandbox.
 
+## If something goes wrong
+
+Every error on the page comes with a **Copy report** button. Paste the report into a
+[new issue](https://github.com/ishmaildev/kflasher/issues/new?template=flash-error.yml).
+It contains the error, your browser version, the firmware file's name and
+fingerprint, and the recent log.
+
 ## Safety
 
 - Flashing writes only the application region (`0x08008000` and up). The
   bootloader is left intact, so a failed flash should be recoverable by
   re-entering upgrade mode and flashing a known-good `.hex`.
 - Before erasing, the page checks that the K11 answers with the expected app base.
-- Files that are damaged, incomplete, or not bootable are rejected. The page
-  **can't tell similar FiiO models apart**, so check the file is for the K11 R2R.
+- Files that are damaged, incomplete, or not bootable are rejected.
+- Official firmware is recognised by its SHA-256 (currently **M79**). Anything else
+  can still be flashed after a warning, but the page can't tell which model it's
+  for, so make sure it's for the K11 R2R.
 - The page never jumps to the new firmware by itself; you restart from the knob.
 - The live site uses Cloudflare's cookieless page analytics and Google Fonts.
   Firmware files are never uploaded.
-- Firmware `.hex` files are **not** redistributed here. Use the official FiiO
-  release for your unit.
+- Firmware is **not** redistributed here. The download button links to FiiO's own
+  server.
 
 ## Build & deploy
 

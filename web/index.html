@@ -171,14 +171,22 @@
             <div>
               <p class="eyebrow">Step 3 · Firmware</p>
               <h2 class="mt-2 text-2xl font-bold tracking-tight">Load firmware</h2>
-              <p class="mt-2 text-[14px] text-muted">Get the K11 R2R firmware from <a href="https://forum.fiio.com/note/showNoteContent.do?id=202507021516543962607&amp;tid=17" target="_blank" rel="noopener noreferrer" class="font-semibold text-primary-strong underline">FiiO's firmware page</a>, unpack it, and pick the <code class="font-mono text-ink">.hex</code> file. Damaged files are rejected, but firmware for a similar FiiO model might not be, so check the name.</p>
+              <p class="mt-2 text-[14px] text-muted">Download the official firmware, then drop the zip below. No need to unpack it. You can also use your own <code class="font-mono text-ink">.hex</code> file.</p>
+            </div>
+            <div id="getFw" class="space-y-2">
+              <!-- link, not fetch: FiiO's server doesn't allow cross-origin requests -->
+              <a href="https://fiio-firmware.fiio.net/K11%20R2R/K11%20R2R%20M79%20Firmware.zip" target="_blank" rel="noopener noreferrer" class="btn-ghost w-full">
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Download M79 from FiiO
+              </a>
+              <p class="text-center text-[12px] text-muted">1.4 MB zip, straight from FiiO · <a href="https://forum.fiio.com/note/showNoteContent.do?id=202507021516543962607&amp;tid=17" target="_blank" rel="noopener noreferrer" class="underline">firmware page</a></p>
             </div>
             <label id="drop" for="hex" class="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-line bg-surface-2/50 px-4 py-8 text-center transition-colors hover:border-primary/50 hover:bg-primary/5">
               <svg viewBox="0 0 24 24" class="size-6 text-muted" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0 4 4m-4-4L8 7M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span class="text-[14px] text-muted"><b class="text-ink">Choose a .hex</b> or drop it here</span>
-              <span class="font-mono text-[11px] text-muted/80">k11R2R_app1_m79.hex</span>
+              <span class="text-[14px] text-muted"><b class="text-ink">Choose a file</b> or drop it here</span>
+              <span class="font-mono text-[11px] text-muted">FiiO's .zip or any K11 R2R .hex</span>
             </label>
-            <input type="file" id="hex" accept=".hex" class="sr-only" disabled>
+            <input type="file" id="hex" accept=".hex,.zip" class="sr-only" disabled>
             <p id="fileMsg" role="alert" class="text-[13px] text-err empty:hidden"></p>
             <dl id="hexrows" class="kvs rounded-xl border border-line bg-surface-2/50 p-4" hidden></dl>
           </div>
@@ -204,7 +212,7 @@
               <p class="text-sm font-semibold">Confirm flash</p>
               <p id="confirmSummary" class="mt-1 font-mono text-[12px] text-muted"></p>
               <p class="mt-2 text-[13px] text-ink/90">This replaces the firmware on your K11 R2R. Keep it powered and plugged in until it finishes.</p>
-              <p id="confirmName" class="mt-2 text-[13px] font-semibold text-err" hidden>This file's name doesn't say K11 R2R. Only continue if you're sure it's for your model.</p>
+              <p id="confirmUnknown" class="mt-2 text-[13px] font-semibold text-err" hidden>Kflasher doesn't recognise this firmware. Only continue if you trust it and know it's for the K11 R2R.</p>
               <div class="mt-3 flex items-center gap-2">
                 <button id="confirmYes" class="btn-primary btn-sm">Confirm — write firmware</button>
                 <button id="confirmNo" class="btn-ghost btn-sm">Cancel</button>
@@ -213,6 +221,20 @@
 
             <p id="status" role="status" class="text-sm font-semibold empty:hidden"></p>
             <button id="again" class="btn-ghost btn-sm self-start" hidden>↻ Flash another</button>
+            <!-- moved next to whichever error just happened -->
+            <div id="report" class="space-y-3 rounded-xl border border-line bg-surface-2/50 p-4 text-[13px]" hidden>
+              <p class="text-muted"><b class="text-ink">Need help?</b> Copy the report, then paste it into a GitHub issue.</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="copyReport" class="btn-primary btn-sm">Copy report</button>
+                <a href="https://github.com/ishmaildev/kflasher/issues/new?template=flash-error.yml" target="_blank" rel="noopener noreferrer" class="btn-ghost btn-sm">Open GitHub issue ↗</a>
+                <span id="copyMsg" role="status" class="font-semibold"></span>
+              </div>
+              <details id="reportDetails">
+                <summary class="cursor-pointer text-muted hover:text-ink">See what's in it</summary>
+                <p class="mt-2 text-[12px] text-muted">GitHub issues are public. Nothing is sent until you post it.</p>
+                <pre id="reportText" tabindex="0" class="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-[11px] text-ink" style="overflow-wrap:anywhere"></pre>
+              </details>
+            </div>
           </div>
         </section>
 
@@ -250,6 +272,10 @@ const WIRE_LEN=64, MARK_HOST=0x01, MARK_DEV=0x02;
 const C_INFO_A=1, C_ERASE=2, C_WRITE=3, C_BASE=5;
 const CHUNK=WIRE_LEN-2;
 const PAGE=2048, MAX_IMAGE=255*PAGE;      // page count is a single byte on the wire
+const MAX_FILE=20e6, MAX_HEX=4e6;
+// SHA-256 of the flash image (not the file) for firmware confirmed as FiiO's.
+// New release: add it here and update the download link in step 3.
+const KNOWN={ "9e57219906df6cc5008d376dfa3c4119322495efbe901e059db711cf5e300e5b":"M79" };
 
 let device=null, outReportId=0, fwLabel="FW", firmware=null;
 let step=0, busy=false, finished=false;   // finished: a flash ended, its result stays on screen
@@ -258,7 +284,8 @@ let step=0, busy=false, finished=false;   // finished: a flash ended, its result
 const $=id=>document.getElementById(id);
 function hx(n,w=8){ return "0x"+(n>>>0).toString(16).toUpperCase().padStart(w,"0"); }
 function toHex(u8){ return [...u8].map(b=>b.toString(16).padStart(2,"0")).join(""); }
-function log(msg,cls){ const d=$("log"); const s=document.createElement("span");
+const logLines=[];                         // kept for error reports, even if the console is cleared
+function log(msg,cls){ logLines.push(msg); const d=$("log"); const s=document.createElement("span");
   if(cls) s.className=cls; s.textContent=msg+"\n"; d.appendChild(s); d.scrollTop=d.scrollHeight; }
 function setStatus(t,tone){ const e=$("status");
   e.textContent=t||""; e.className="text-sm font-semibold empty:hidden "+
@@ -279,6 +306,33 @@ function oled(main, sub, {bar=null, mode=null}={}){
 function glyph(id,state){ const g=$(id); g.dataset.state=state;
   if(state==="done") g.innerHTML='<svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   else g.textContent=g.dataset.n; }
+
+// ===== error report ========================================================
+function buildReport(where,err){
+  // thousands of identical write lines say nothing: keep everything else plus the last few
+  const write=/^  tx  cmd=3 /, lastWrite=logLines.length-5;
+  const lines=logLines.filter((l,i)=>!write.test(l)||i>=lastWrite).slice(-60), sent=logLines.filter(l=>write.test(l)).length;
+  return ["Kflasher error report","",
+    "error:    "+err.message+(err.cause?" ("+err.cause.message+")":""), "where:    "+where, "time:     "+new Date().toISOString(),
+    "browser:  "+navigator.userAgent,
+    "device:   "+(device?(device.productName||"unnamed")+", out report "+outReportId:"not connected"),
+    "firmware: "+(firmware?(firmware.version?"official "+firmware.version:"not recognised")+", "+firmware.name+", "+firmware.data.length+" B, sha256 "+firmware.sha:"none loaded"),
+    "writes:   "+sent+" sent", "", "log:", ...lines].join("\n");
+}
+function showReport(anchor,where,err){
+  $("reportText").textContent=buildReport(where,err); $("copyMsg").textContent="";
+  $(anchor).after($("report")); $("report").hidden=false;
+}
+function hideReport(){ $("report").hidden=true; $("reportDetails").open=false; }
+let copyTimer;
+async function copyReport(){
+  let ok=true; clearTimeout(copyTimer); $("copyMsg").textContent="";
+  try{ await navigator.clipboard.writeText($("reportText").textContent); }
+  catch{ ok=false; $("reportDetails").open=true; getSelection().selectAllChildren($("reportText")); }   // leave it ready to copy by hand
+  $("copyMsg").className="font-semibold "+(ok?"text-ok":"text-err");
+  $("copyMsg").textContent=ok?"Copied ✓":"Couldn't copy. The report is selected below, so copy it by hand.";
+  if(ok) copyTimer=setTimeout(()=>{ $("copyMsg").textContent=""; },4000);
+}
 
 // ===== stepper =============================================================
 const MARKERS=["g-prep","g-info","g-fw","g-flash"];
@@ -331,7 +385,8 @@ async function sendRaw(cmd,payload){
   if(!device) throw new Error("the K11 disconnected");
   const f=new Uint8Array(WIRE_LEN); f[0]=MARK_HOST; f[1]=cmd; if(payload) f.set(payload,2);
   log("  tx  cmd="+cmd+" ["+toHex(f.subarray(0,11))+"…]", LOG.tx);
-  if(outReportId===0) await device.sendReport(0,f); else await device.sendReport(outReportId,f.subarray(1));
+  try{ if(outReportId===0) await device.sendReport(0,f); else await device.sendReport(outReportId,f.subarray(1)); }
+  catch(e){ throw new Error("lost contact with the K11",{cause:e}); }     // the browser's own wording goes in the report
 }
 async function xfer(cmd,payload=null,timeout=2000){ inbox=[]; await sendRaw(cmd,payload); return receive(timeout); }
 function describe(r){ return r?"replied "+toHex(Uint8Array.of(r.marker,...r.payload.subarray(0,4))):"no reply"; }
@@ -342,6 +397,37 @@ async function checkBase(){
   const p=r.payload, base=r.marker===MARK_DEV&&p.length>=4?new DataView(p.buffer,p.byteOffset).getUint32(0,true):null;
   if(base!==APP_BASE) throw new Error("this doesn't answer like a K11 R2R ("+(base==null?describe(r):"app base "+hx(base))+")");
   return base;
+}
+
+// ===== zip =================================================================
+// Finds the one .hex in a zip; the browser does the decompression.
+async function unzipHex(u8){
+  const bad=()=>new Error("the zip is damaged. Download it again."), dv=new DataView(u8.buffer,u8.byteOffset,u8.length);
+  try{
+    let e=u8.length-22; while(e>=0 && dv.getUint32(e,true)!==0x06054b50) e--;
+    if(e<0) throw bad();
+    const found=[]; let p=dv.getUint32(e+16,true);
+    for(let n=dv.getUint16(e+10,true); n>0; n--){
+      if(dv.getUint32(p,true)!==0x02014b50) throw bad();
+      const nameLen=dv.getUint16(p+28,true), path=new TextDecoder().decode(u8.subarray(p+46,p+46+nameLen)), name=path.split(/[\\/]/).pop();
+      if(/\.hex$/i.test(name) && !name.startsWith("._")) found.push({name, flags:dv.getUint16(p+8,true), method:dv.getUint16(p+10,true), packed:dv.getUint32(p+20,true), size:dv.getUint32(p+24,true), at:dv.getUint32(p+42,true)});
+      p+=46+nameLen+dv.getUint16(p+30,true)+dv.getUint16(p+32,true);
+    }
+    if(!found.length) throw new Error("there's no .hex file in this zip.");
+    if(found.length>1) throw new Error("this zip has more than one .hex file. Unpack it and choose the right one.");
+    const {name,flags,method,packed,size,at}=found[0];
+    if((flags&1) || (method!==0&&method!==8)) throw new Error("this kind of zip isn't supported. Unpack it and choose the .hex file.");
+    if(size>MAX_HEX) throw new Error("the .hex file is too large to be K11 R2R firmware.");
+    if(dv.getUint32(at,true)!==0x04034b50) throw bad();
+    const from=at+30+dv.getUint16(at+26,true)+dv.getUint16(at+28,true), raw=u8.subarray(from,from+packed);
+    if(raw.length!==packed) throw bad();
+    if(method===0) return {name,bytes:raw};
+    const out=new Uint8Array(size); let got=0;
+    const rd=new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+    for(;;){ const {done,value}=await rd.read(); if(done) break; if(got+value.length>size) throw bad(); out.set(value,got); got+=value.length; }
+    if(got!==size) throw bad();
+    return {name,bytes:out};
+  }catch(e){ throw e instanceof RangeError||e instanceof TypeError ? bad() : e; }
 }
 
 // ===== Intel HEX ===========================================================
@@ -388,7 +474,7 @@ function setConnected(on){
 }
 function connError(t,linux=false){ $("connMsg").textContent=t; $("linuxHelp").hidden=!linux; }
 async function connect(){
-  if(busy) return; setBusy(true); connError(""); let d=null;
+  if(busy) return; setBusy(true); connError(""); hideReport(); let d=null;
   try{
     [d]=(await navigator.hid.getDevices()).filter(x=>x.vendorId===VID&&x.productId===PID);
     if(!d) [d]=await navigator.hid.requestDevice({filters:[{vendorId:VID,productId:PID}]});
@@ -401,7 +487,8 @@ async function connect(){
     log("connect failed: "+e.message, LOG.err);
     const linux=/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent);
     connError(linux?"Found the K11, but Linux wouldn't let the browser open it. You probably need to add a udev rule once."
-      :"Couldn't open the K11 ("+e.message+"). Close FiiO's updater and any other tab using it, reconnect the USB cable, and try again.", linux);
+      :"Couldn't open the K11 ("+e.message.replace(/\.$/,"")+"). Close FiiO's updater and any other tab using it, reconnect the USB cable, and try again.", linux);
+    showReport("linuxHelp","connecting",e);
   }finally{ setBusy(false); if(device) setConnected(true); }
 }
 async function disconnect(){
@@ -412,7 +499,7 @@ async function disconnect(){
 
 // ===== read-only link check ================================================
 async function readInfo(){
-  const box=$("inforows"); box.replaceChildren(); setBusy(true);
+  const box=$("inforows"); box.replaceChildren(); hideReport(); setBusy(true);
   try{
     row(box,"app base",hx(await checkBase())+" ✓","text-ok");
     const r=await xfer(C_INFO_A); row(box,"info",r&&r.marker===MARK_DEV?toHex(r.payload.subarray(0,16)):"none");
@@ -420,32 +507,40 @@ async function readInfo(){
   }catch(e){
     row(box,"problem",e.message,"text-err"); row(box,"try","Reconnect the USB cable, enter upgrade mode again, then reconnect.");
     glyph("g-info","error"); oled("LINK ERR",e.message); log("link check failed: "+e.message, LOG.err);
+    showReport("inforows","link check",e);
   }finally{ setBusy(false); }
 }
 
 // ===== firmware file =======================================================
 function clearFirmware(){
-  firmware=null; $("hexrows").replaceChildren(); $("hexrows").hidden=true; glyph("g-fw","idle");
+  hideReport();
+  firmware=null; $("getFw").hidden=false; $("hexrows").replaceChildren(); $("hexrows").hidden=true; glyph("g-fw","idle");
   $("confirmPanel").hidden=true; $("flashRow").hidden=false; setStatus("");
 }
-async function loadHex(f){
+async function loadFile(f){
   if(!f||busy||!device) return;
-  clearFirmware(); $("fileMsg").textContent="";
+  setBusy(true); clearFirmware(); $("fileMsg").textContent="";
   try{
-    const fw=parseHex(await f.text()); checkImage(fw);
-    fw.nameOk=/k11/i.test(f.name)&&/r2r/i.test(f.name); firmware=fw;
-    const m=f.name.match(/([mv]\d+)/i); fwLabel=m?m[1].toUpperCase():"FW";
-    const box=$("hexrows"); row(box,"file",f.name); row(box,"start",hx(fw.start)+" ✓","text-ok");
+    if(f.size>MAX_FILE) throw new Error("it's too large to be K11 R2R firmware.");
+    let bytes=new Uint8Array(await f.arrayBuffer()), name=f.name;
+    if(bytes[0]===0x50&&bytes[1]===0x4b) ({name,bytes}=await unzipHex(bytes));     // "PK": a zip
+    const fw=parseHex(new TextDecoder().decode(bytes)); checkImage(fw);
+    fw.name=name; fw.sha=toHex(new Uint8Array(await crypto.subtle.digest("SHA-256",fw.data))); fw.version=KNOWN[fw.sha];
+    if(!device) throw new Error("the K11 disconnected.");
+    const m=name.match(/([mv]\d+)/i); fwLabel=fw.version||(m?m[1].toUpperCase():"CUSTOM"); firmware=fw; $("getFw").hidden=true;
+    const box=$("hexrows"); row(box,"file",name);
+    if(fw.version) row(box,"version","Official K11 R2R "+fw.version+" ✓","text-ok");
+    else row(box,"version","Not recognised. It could be newer, custom, or for another model.","text-warn");
+    row(box,"start",hx(fw.start)+" ✓","text-ok");
     row(box,"size",fw.data.length+" B · "+(fw.data.length/1024).toFixed(1)+" KB");
     if(fw.gaps) row(box,"gaps",fw.gaps+" B, filled with FF");
-    if(!fw.nameOk) row(box,"check","The name doesn't say K11 R2R. Make sure it's for your model.","text-warn");
-    glyph("g-fw","done"); oled(fwLabel+" READY",(fw.data.length/1024).toFixed(0)+" KB · ready");
-    log("loaded "+f.name+" · "+fw.data.length+" bytes @ "+hx(fw.start), LOG.ok);
+    glyph("g-fw","done"); oled(fwLabel+" READY",(fw.data.length/1024).toFixed(0)+" KB · "+(fw.version?"official":"unrecognised"));
+    log("loaded "+name+" · "+fw.data.length+" bytes @ "+hx(fw.start)+" · "+(fw.version?"official "+fw.version:"not recognised"), LOG.ok);
   }catch(e){
     $("fileMsg").textContent="Can't use "+f.name+": "+e.message; glyph("g-fw","error");
     oled("FILE ERR","not loaded"); log("file rejected: "+e.message, LOG.err);
-  }
-  renderControls();
+    showReport("fileMsg","loading "+f.name,e);
+  }finally{ setBusy(false); if(!device) setConnected(false); }
 }
 
 // ===== flash ===============================================================
@@ -454,15 +549,16 @@ function flashIntent(){
   setStatus("");
   const len=firmware.data.length;
   $("confirmSummary").textContent=fwLabel+" · erase "+Math.ceil(len/PAGE)+" pages × "+PAGE+" B · write "+len+" B → "+hx(firmware.start);
-  $("confirmName").hidden=firmware.nameOk;
+  $("confirmUnknown").hidden=!!firmware.version;
   $("flashRow").hidden=true; $("confirmPanel").hidden=false;
 }
 function flashCancel(){ $("confirmPanel").hidden=true; $("flashRow").hidden=false; }
 
 async function doFlash(){
   if(busy||!device||!firmware) return;
-  const {start,data}=firmware, npages=Math.ceil(data.length/PAGE); let touched=false, ok=false;
-  $("confirmPanel").hidden=true; setBusy(true); glyph("g-flash","active");
+  const {start,data}=firmware, npages=Math.ceil(data.length/PAGE); let touched=false, ok=false, sent=0;
+  $("confirmPanel").hidden=true; $("flashRow").hidden=true; setBusy(true); glyph("g-flash","active");
+  const title=document.title; document.title="⚠ Flashing, don't close";
   try{
     setStatus("Checking the K11…","work"); await checkBase();
 
@@ -476,7 +572,7 @@ async function doFlash(){
 
     for(let off=0; off<data.length; off+=CHUNK){
       await sendRaw(C_WRITE, data.subarray(off,off+CHUNK));
-      const sent=Math.min(off+CHUNK,data.length);
+      sent=Math.min(off+CHUNK,data.length);
       if(off%(CHUNK*32)===0 || sent===data.length){ const pct=Math.floor(sent/data.length*100); oled("WRITE "+pct+"%", sent+" / "+data.length+" B", {bar:pct}); }
     }
     const fin=await receive(10000);        // may already be queued
@@ -486,11 +582,12 @@ async function doFlash(){
     setStatus("Done ✓  On the K11: short-press the knob → Y to restart into the new firmware.","ok");
   }catch(e){
     log("FLASH ERROR: "+e.message, LOG.err); glyph("g-flash","error"); oled("FLASH ERR", touched?"see below":"nothing written");
-    setStatus("Flash failed: "+e.message+". "+(touched
+    setStatus("Flash failed: "+e.message.replace(/\.$/,"")+". "+(touched
       ? "The bootloader wasn't touched. Put the K11 back in upgrade mode (power-cycle it if needed), then start over and flash again."
       : "Nothing was erased or written. Reconnect the K11 in upgrade mode and start over."),"err");
+    showReport("status",touched?"flashing, "+sent+" of "+data.length+" B sent":"checking the K11 before erasing",e);
   }finally{
-    finished=true; $("again").textContent=ok?"↻ Flash another":"↻ Start over"; $("again").hidden=false; setBusy(false);
+    document.title=title; finished=true; $("again").textContent=ok?"↻ Flash another":"↻ Start over"; $("again").hidden=false; setBusy(false);
   }
 }
 
@@ -504,7 +601,7 @@ if(!("hid" in navigator)){
   $("connect").onclick=connect; $("disconnect").onclick=disconnect; $("info").onclick=readInfo;
   $("flash").onclick=flashIntent; $("confirmYes").onclick=doFlash; $("confirmNo").onclick=flashCancel;
   $("again").onclick=()=>location.reload();
-  $("hex").onchange=ev=>{ const f=ev.target.files[0]; ev.target.value=""; loadHex(f); };
+  $("hex").onchange=ev=>{ const f=ev.target.files[0]; ev.target.value=""; loadFile(f); };
   $("back").onclick=()=>goStep(step-1);
   $("next").onclick=()=>goStep(step+1);
   // progress markers: go back to a completed step only
@@ -513,12 +610,16 @@ if(!("hid" in navigator)){
   const drop=$("drop");
   ["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("border-primary/60","bg-primary/5");}));
   ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("border-primary/60","bg-primary/5");}));
-  drop.addEventListener("drop",e=>loadHex(e.dataTransfer.files[0]));
+  // a near miss shouldn't make the browser navigate away to the dropped file
+  addEventListener("dragover",e=>e.preventDefault());
+  addEventListener("drop",e=>{ e.preventDefault(); if(step===2) loadFile(e.dataTransfer.files[0]); });
   navigator.hid.addEventListener("disconnect",e=>{ if(device&&e.device===device) disconnect(); });
-  addEventListener("beforeunload",e=>{ if(busy&&step===3) e.preventDefault(); });
+  // closing, reloading or leaving mid-flash: browsers allow a confirmation, not a block
+  addEventListener("beforeunload",e=>{ if(busy&&step===3){ e.preventDefault(); e.returnValue=true; } });   // returnValue: Chromium before 119
   setConnected(false);
   log("ready. Put the K11 in upgrade mode, then Connect.");
 }
+$("copyReport").onclick=copyReport;
 $("clearlog").onclick=()=>{ $("log").textContent=""; };
 $("consoleToggle").onclick=()=>$("consoleOverlay").classList.toggle("hidden");
 $("consoleClose").onclick=()=>$("consoleOverlay").classList.add("hidden");

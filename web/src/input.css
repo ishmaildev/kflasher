@@ -30,7 +30,7 @@
   .btn-sm { @apply px-3 py-2 text-[13px] rounded-md gap-1.5; }
   .kvs { @apply grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 font-mono text-[13px]; }
   .kvs dt { @apply text-muted; }
-  .kvs dd { @apply text-ink break-all; }
+  .kvs :where(dd) { @apply text-ink; overflow-wrap: anywhere; }
   .glyph { @apply grid place-items-center size-6 shrink-0 rounded-full border text-[11px] font-mono font-semibold
     border-line text-muted transition-colors; }
   .glyph[data-state="active"] { @apply border-primary/60 text-primary-strong; }
