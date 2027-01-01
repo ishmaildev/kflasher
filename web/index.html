@@ -76,12 +76,12 @@
               <span class="relative inline-flex size-2.5 rounded-full bg-muted/60"></span>
             </span>
             <span id="connState" class="font-mono text-[12px] text-muted">OFFLINE</span>
-            <button id="disconnect" class="ml-1 hidden font-mono text-[12px] text-muted hover:text-err disabled:opacity-40" disabled>✕</button>
+            <button id="disconnect" aria-label="Disconnect" class="ml-1 hidden font-mono text-[12px] text-muted hover:text-err disabled:opacity-40" disabled>✕</button>
           </div>
           <button id="consoleToggle" aria-label="Toggle console" class="rounded-md p-1.5 text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
             <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 17 6-6-6-6m8 14h8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <a href="https://github.com/ishmaildev" target="_blank" rel="noopener noreferrer" aria-label="GitHub — ishmaildev" class="rounded-md p-1.5 text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+          <a href="https://github.com/ishmaildev/kflasher" target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub" class="rounded-md p-1.5 text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
             <svg viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.57.11.78-.25.78-.55 0-.27-.01-.98-.02-1.93-3.19.69-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.02 1.76 2.68 1.25 3.34.96.1-.74.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .3.2.67.79.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
           </a>
         </div>
@@ -144,6 +144,11 @@
               <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 7H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3m6-10h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-3M8 12h8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Connect device
             </button>
+            <div class="space-y-1 text-[13px] text-err">
+              <p id="connMsg" role="alert" class="empty:hidden"></p>
+              <a id="linuxHelp" href="https://github.com/ishmaildev/kflasher/blob/main/web/README.md#linux" target="_blank" rel="noopener noreferrer" class="inline-block font-semibold underline" hidden>Linux setup steps</a>
+            </div>
+            <p class="text-[12px] leading-relaxed text-muted">Unofficial tool, not affiliated with FiiO. For the <b class="text-ink">K11 R2R</b> only, not the regular K11. Flashing firmware is at your own risk.</p>
           </div>
         </section>
 
@@ -166,7 +171,7 @@
             <div>
               <p class="eyebrow">Step 3 · Firmware</p>
               <h2 class="mt-2 text-2xl font-bold tracking-tight">Load firmware</h2>
-              <p class="mt-2 text-[14px] text-muted">Pick the official FiiO <code class="font-mono text-ink">.hex</code> for your unit. It must start at the app base — wrong images are rejected.</p>
+              <p class="mt-2 text-[14px] text-muted">Get the K11 R2R firmware from <a href="https://forum.fiio.com/note/showNoteContent.do?id=202507021516543962607&amp;tid=17" target="_blank" rel="noopener noreferrer" class="font-semibold text-primary-strong underline">FiiO's firmware page</a>, unpack it, and pick the <code class="font-mono text-ink">.hex</code> file. Damaged files are rejected, but firmware for a similar FiiO model might not be, so check the name.</p>
             </div>
             <label id="drop" for="hex" class="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-line bg-surface-2/50 px-4 py-8 text-center transition-colors hover:border-primary/50 hover:bg-primary/5">
               <svg viewBox="0 0 24 24" class="size-6 text-muted" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0 4 4m-4-4L8 7M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -174,6 +179,7 @@
               <span class="font-mono text-[11px] text-muted/80">k11R2R_app1_m79.hex</span>
             </label>
             <input type="file" id="hex" accept=".hex" class="sr-only" disabled>
+            <p id="fileMsg" role="alert" class="text-[13px] text-err empty:hidden"></p>
             <dl id="hexrows" class="kvs rounded-xl border border-line bg-surface-2/50 p-4" hidden></dl>
           </div>
         </section>
@@ -184,7 +190,7 @@
             <div>
               <p class="eyebrow">Step 4 · Write</p>
               <h2 class="mt-2 text-2xl font-bold tracking-tight">Write it</h2>
-              <p class="mt-2 text-[14px] text-muted">Only the app region is erased — the bootloader survives, so a failed flash is always re-flashable. Don't disconnect mid-write.</p>
+              <p class="mt-2 text-[14px] text-muted">Only the app region is erased. The bootloader stays, so if a flash fails you should be able to enter upgrade mode and try again.</p>
             </div>
 
             <div id="flashRow" class="flex flex-col gap-3">
@@ -192,26 +198,20 @@
                 <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l0-8Z" stroke-linejoin="round"/></svg>
                 Flash firmware
               </button>
-              <details class="group rounded-lg border border-line px-3 py-2">
-                <summary class="cursor-pointer list-none text-[13px] text-muted hover:text-ink">Advanced ▾</summary>
-                <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted">
-                  <label class="inline-flex items-center gap-2"><input type="checkbox" id="jump" class="accent-[oklch(var(--primary))]"> jump after flash</label>
-                  <label class="inline-flex items-center gap-2">page <input type="number" id="pagesize" value="2048" min="256" step="256" class="w-20 rounded-md border border-line bg-surface-2 px-2 py-1 font-mono text-ink"></label>
-                </div>
-              </details>
             </div>
 
             <div id="confirmPanel" class="rounded-xl border border-warn/40 bg-warn/10 p-4" hidden>
               <p class="text-sm font-semibold">Confirm flash</p>
               <p id="confirmSummary" class="mt-1 font-mono text-[12px] text-muted"></p>
-              <p class="mt-2 text-[13px] text-ink/90">This erases the app region and writes the new image. Keep FiiO's tool as a fallback.</p>
+              <p class="mt-2 text-[13px] text-ink/90">This replaces the firmware on your K11 R2R. Keep it powered and plugged in until it finishes.</p>
+              <p id="confirmName" class="mt-2 text-[13px] font-semibold text-err" hidden>This file's name doesn't say K11 R2R. Only continue if you're sure it's for your model.</p>
               <div class="mt-3 flex items-center gap-2">
                 <button id="confirmYes" class="btn-primary btn-sm">Confirm — write firmware</button>
                 <button id="confirmNo" class="btn-ghost btn-sm">Cancel</button>
               </div>
             </div>
 
-            <p id="status" class="text-sm font-semibold empty:hidden"></p>
+            <p id="status" role="status" class="text-sm font-semibold empty:hidden"></p>
             <button id="again" class="btn-ghost btn-sm self-start" hidden>↻ Flash another</button>
           </div>
         </section>
@@ -247,11 +247,12 @@
 // ===== protocol constants (see ../docs/protocol.md) ========================
 const VID=0x28e9, PID=0x028b, APP_BASE=0x08008000;
 const WIRE_LEN=64, MARK_HOST=0x01, MARK_DEV=0x02;
-const C_INFO_A=1, C_ERASE=2, C_WRITE=3, C_JUMP=4, C_FLASHSZ=5;
+const C_INFO_A=1, C_ERASE=2, C_WRITE=3, C_BASE=5;
 const CHUNK=WIRE_LEN-2;
+const PAGE=2048, MAX_IMAGE=255*PAGE;      // page count is a single byte on the wire
 
-let device=null, outReportId=0, pending=null, fwLabel="FW", firmware=null;
-let step=0, busy=false;
+let device=null, outReportId=0, fwLabel="FW", firmware=null;
+let step=0, busy=false, finished=false;   // finished: a flash ended, its result stays on screen
 
 // ===== helpers =============================================================
 const $=id=>document.getElementById(id);
@@ -263,20 +264,21 @@ function setStatus(t,tone){ const e=$("status");
   e.textContent=t||""; e.className="text-sm font-semibold empty:hidden "+
     ({ok:"text-ok",err:"text-err",work:"text-primary-strong"}[tone]||"text-ink"); }
 const LOG={ tx:"text-primary-strong", rx:"text-[oklch(.5_.17_300)]", ok:"text-ok", err:"text-err" };
+// key/value row; always textContent, since values include file names and device replies
+function row(dl,k,v,cls){ const t=document.createElement("dt"), d=document.createElement("dd");
+  t.textContent=k; d.textContent=v; if(cls) d.className=cls; dl.append(t,d); dl.hidden=false; }
 
 function oled(main, sub, {bar=null, mode=null}={}){
-  if(main!=null) $("oledMain").innerHTML=main;
+  if(main!=null) $("oledMain").textContent=main;
   if(sub!=null)  $("oledSub").textContent=sub;
   if(mode!=null) $("oledMode").textContent=mode;
   const w=$("oledBarWrap");
   if(bar==null){ w.classList.add("hidden"); }
   else{ w.classList.remove("hidden"); $("oledBar").style.width=bar+"%"; }
 }
-function glyph(id,state){ const g=$(id); if(!g) return; g.dataset.state=state;
-  g.innerHTML = state==="done"
-    ? '<svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    : (g.dataset.n||g.textContent); }
-function conn(id,on){ const e=$(id); if(e){ e.classList.toggle("bg-primary",on); e.classList.toggle("bg-line",!on); } }
+function glyph(id,state){ const g=$(id); g.dataset.state=state;
+  if(state==="done") g.innerHTML='<svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  else g.textContent=g.dataset.n; }
 
 // ===== stepper =============================================================
 const MARKERS=["g-prep","g-info","g-fw","g-flash"];
@@ -287,210 +289,239 @@ function updateProgress(){
     else { if(st!=="done") glyph(id,"idle"); } });
   $("progressFill").style.width=(step/(MARKERS.length-1)*100)+"%";
 }
-function stepValid(n){
-  if(n===2) return !!(device);            // reached firmware: must be connected
-  if(n===3) return !!(firmware && firmware.start===APP_BASE);
-  return !!device;
+function stepValid(n){ return !!device && (n<3 || !!firmware); }
+function renderControls(){
+  const on=!!device;
+  $("connect").disabled=busy;
+  $("disconnect").classList.toggle("hidden",!on); $("disconnect").disabled=busy;
+  $("info").disabled=busy||!on; $("hex").disabled=busy||!on;
+  $("drop").classList.toggle("pointer-events-none",busy||!on); $("drop").classList.toggle("opacity-50",busy||!on);
+  $("flash").disabled=busy||!on||!firmware;
+  $("nav").hidden=step===0||finished||(busy&&step===3);   // no buttons to show
+  $("back").style.visibility=(step>0&&!busy&&!finished)?"visible":"hidden";
+  const nx=$("next"); nx.hidden=!(step===1||step===2);
+  nx.disabled=busy||!stepValid(step+1);
 }
-function renderNav(){
-  $("nav").hidden = (step===0);              // nothing to navigate on the connect step
-  $("back").style.visibility = (step>0 && !busy) ? "visible" : "hidden";
-  const showNext = (step===1 || step===2);
-  const nx=$("next"); nx.hidden=!showNext;
-  nx.disabled = busy || (step===2 && !stepValid(3));
-}
+function setBusy(b){ busy=b; renderControls(); }
 function goStep(n){
   n=Math.max(0,Math.min(MARKERS.length-1,n));
   if(n>step && !stepValid(n)) return;     // gate forward moves
   step=n;
   $("track").style.transform="translateX(-"+n*100+"%)";
   [...$("track").children].forEach((s,i)=>{ s.dataset.active = i===n ? "1":"0"; if(i===n) s.scrollTop=0; });
-  updateProgress(); renderNav();
+  updateProgress(); renderControls();
 }
 
 // ===== HID transport =======================================================
+// Replies are queued: the K11 can answer before the code gets round to waiting for it.
+let inbox=[], waiter=null;
 function onInputReport(e){
-  const u8=new Uint8Array(e.data.buffer); let marker,payload;
+  const u8=new Uint8Array(e.data.buffer,e.data.byteOffset,e.data.byteLength); let marker,payload;
   if(e.reportId===MARK_DEV){ marker=MARK_DEV; payload=u8; } else { marker=u8[0]; payload=u8.subarray(1); }
   log("  rx  id="+e.reportId+" ["+toHex(u8.subarray(0,8))+"…]", LOG.rx);
-  if(pending){ const p=pending; pending=null; p.resolve({marker,payload}); }
+  const r={marker,payload}; if(waiter) waiter(r); else inbox.push(r);
 }
-function armReceive(timeout){ return new Promise(resolve=>{
-  const t=setTimeout(()=>{ if(pending) pending=null; resolve(null); }, timeout);
-  pending={ resolve:v=>{ clearTimeout(t); resolve(v); } }; }); }
+function receive(timeout){
+  if(inbox.length) return Promise.resolve(inbox.shift());
+  return new Promise(resolve=>{
+    const done=v=>{ clearTimeout(t); waiter=null; resolve(v); };
+    const t=setTimeout(()=>done(null), timeout); waiter=done; });
+}
 async function sendRaw(cmd,payload){
+  if(!device) throw new Error("the K11 disconnected");
   const f=new Uint8Array(WIRE_LEN); f[0]=MARK_HOST; f[1]=cmd; if(payload) f.set(payload,2);
   log("  tx  cmd="+cmd+" ["+toHex(f.subarray(0,11))+"…]", LOG.tx);
   if(outReportId===0) await device.sendReport(0,f); else await device.sendReport(outReportId,f.subarray(1));
 }
-async function xfer(cmd,payload=null,read=true,timeout=2000){
-  const p=read?armReceive(timeout):null; await sendRaw(cmd,payload); return read?await p:null;
+async function xfer(cmd,payload=null,timeout=2000){ inbox=[]; await sendRaw(cmd,payload); return receive(timeout); }
+function describe(r){ return r?"replied "+toHex(Uint8Array.of(r.marker,...r.payload.subarray(0,4))):"no reply"; }
+// Ask the bootloader where the app starts. FiiO's tool does this right before erasing too.
+async function checkBase(){
+  const r=await xfer(C_BASE);
+  if(!r) throw new Error(device?"the K11 didn't reply":"the K11 disconnected");
+  const p=r.payload, base=r.marker===MARK_DEV&&p.length>=4?new DataView(p.buffer,p.byteOffset).getUint32(0,true):null;
+  if(base!==APP_BASE) throw new Error("this doesn't answer like a K11 R2R ("+(base==null?describe(r):"app base "+hx(base))+")");
+  return base;
 }
 
 // ===== Intel HEX ===========================================================
 function parseHex(text){
-  const mem=new Map(); let base=0;
+  const mem=new Map(); let base=0, lo=Infinity, hi=-1, ended=false, no=0;
   for(const raw of text.split(/\r?\n/)){
-    const ln=raw.trim(); if(!ln.startsWith(":")) continue;
-    const b=[]; for(let i=1;i<ln.length;i+=2) b.push(parseInt(ln.substr(i,2),16));
-    const n=b[0],addr=(b[1]<<8)|b[2],rt=b[3];
-    if((b.reduce((a,x)=>a+x,0)&0xff)!==0) throw new Error("bad checksum: "+ln);
-    if(rt===0){ for(let i=0;i<n;i++) mem.set(base+addr+i,b[4+i]); }
-    else if(rt===4){ base=((b[4]<<8)|b[5])<<16; }
-    else if(rt===2){ base=((b[4]<<8)|b[5])<<4; }
-    else if(rt===1){ break; }
+    no++; const ln=raw.trim(); if(!ln) continue;
+    if(!/^:(?:[0-9a-f]{2}){5,}$/i.test(ln)) throw new Error("line "+no+" isn't Intel HEX. Is this the .hex file?");
+    const b=[]; for(let i=1;i<ln.length;i+=2) b.push(parseInt(ln.slice(i,i+2),16));
+    const n=b[0], addr=(b[1]<<8)|b[2], rt=b[3];
+    if(b.length!==n+5 || (b.reduce((a,x)=>a+x,0)&0xff)!==0) throw new Error("line "+no+" is corrupt. Download the file again.");
+    if(rt===0){ for(let i=0;i<n;i++){ const a=base+addr+i; mem.set(a,b[4+i]); if(a<lo) lo=a; if(a>hi) hi=a; } }
+    else if(rt===4&&n===2){ base=((b[4]<<8)|b[5])*0x10000; }
+    else if(rt===2&&n===2){ base=((b[4]<<8)|b[5])*16; }
+    else if(rt===1){ ended=true; break; }
+    else if(rt!==3&&rt!==5) throw new Error("line "+no+" has an unknown record type "+rt+".");
   }
-  if(!mem.size) throw new Error("no data records");
-  const a=[...mem.keys()], lo=Math.min(...a), hi=Math.max(...a);
-  const data=new Uint8Array(hi-lo+1).fill(0xff); for(const [k,v] of mem) data[k-lo]=v;
-  return {start:lo,data};
+  if(!ended) throw new Error("the file is incomplete (no end marker). Download it again.");
+  if(!mem.size) throw new Error("the file has no firmware in it.");
+  const size=hi-lo+1; if(size>MAX_IMAGE) throw new Error("the image is too large for a K11 R2R.");
+  const data=new Uint8Array(size).fill(0xff); for(const [k,v] of mem) data[k-lo]=v;
+  return {start:lo, data, gaps:size-mem.size};
+}
+// A bootable image starts with a stack pointer in RAM and a Thumb reset vector inside itself.
+function checkImage({start,data}){
+  if(start!==APP_BASE) throw new Error("it starts at "+hx(start)+", but K11 R2R firmware starts at "+hx(APP_BASE)+".");
+  const dv=new DataView(data.buffer), sp=data.length>=8?dv.getUint32(0,true):0, rv=data.length>=8?dv.getUint32(4,true):0;
+  if((sp>>>20)!==0x200 || sp%4 || !(rv&1) || rv<start || rv>=start+data.length) throw new Error("it doesn't look like bootable firmware.");
 }
 
 // ===== device lifecycle ====================================================
-function renderDev(){
-  outReportId=0;
-  for(const c of device.collections||[]){ for(const r of c.outputReports||[]){ if(r.reportId) outReportId=r.reportId; } }
-}
 function setConnected(on){
   $("connDot").innerHTML = on
     ? '<span class="absolute inline-flex size-full rounded-full bg-ok/60 motion-safe:animate-ping"></span><span class="relative inline-flex size-2.5 rounded-full bg-ok"></span>'
     : '<span class="absolute inline-flex size-full rounded-full bg-muted/40"></span><span class="relative inline-flex size-2.5 rounded-full bg-muted/60"></span>';
   $("connState").textContent = on?"ONLINE":"OFFLINE";
   $("connState").className = "font-mono text-[12px] "+(on?"text-ok":"text-muted");
-  $("disconnect").classList.toggle("hidden",!on); $("disconnect").disabled=!on;
-  $("info").disabled=!on; $("hex").disabled=!on;
-  $("drop").classList.toggle("pointer-events-none",!on); $("drop").classList.toggle("opacity-50",!on);
+  if(busy||finished){ renderControls(); return; }     // leave the flash result on screen
   glyph("g-prep", on?"done":"active");
-  if(on){ oled("READY", "GD32 IAP · FS mode", {mode:"IAP"}); }
-  else{ oled("— NO&nbsp;DEVICE —","connect to begin",{mode:"IAP"}); firmware=null; $("hexrows").hidden=true; $("inforows").hidden=true; glyph("g-info","idle"); glyph("g-fw","idle"); glyph("g-flash","idle"); }
-  refreshFlash();
-  if(on){ if(step===0) goStep(1); }
-  else { if(!busy && step>0) goStep(0); else { updateProgress(); renderNav(); } }
+  if(on){ oled("READY","GD32 IAP · FS mode",{mode:"IAP"}); if(step===0) goStep(1); else renderControls(); return; }
+  oled("— NO\u00a0DEVICE —","connect to begin",{mode:"IAP"});
+  clearFirmware(); $("inforows").hidden=true; $("fileMsg").textContent="";
+  glyph("g-info","idle"); glyph("g-flash","idle"); goStep(0);
 }
+function connError(t,linux=false){ $("connMsg").textContent=t; $("linuxHelp").hidden=!linux; }
 async function connect(){
+  if(busy) return; setBusy(true); connError(""); let d=null;
   try{
-    let devs=(await navigator.hid.getDevices()).filter(d=>d.vendorId===VID&&d.productId===PID);
-    if(!devs.length) devs=await navigator.hid.requestDevice({filters:[{vendorId:VID,productId:PID}]});
-    if(!devs.length){ log("No device selected.",LOG.err); return; }
-    device=devs[0]; if(!device.opened) await device.open(); device.oninputreport=onInputReport;
-    renderDev(); setConnected(true);
-    log("connected · "+(device.productName||"device")+" · out reportId="+outReportId, LOG.ok);
-  }catch(e){ log("connect failed: "+e.message, LOG.err); }
+    [d]=(await navigator.hid.getDevices()).filter(x=>x.vendorId===VID&&x.productId===PID);
+    if(!d) [d]=await navigator.hid.requestDevice({filters:[{vendorId:VID,productId:PID}]});
+    if(!d){ log("No device selected.",LOG.err); connError("No device selected. If the K11 wasn't listed, check the USB cable and that its screen shows RETURN."); return; }
+    if(!d.opened) await d.open();
+    d.oninputreport=onInputReport; device=d; outReportId=0;
+    for(const c of d.collections||[]) for(const r of c.outputReports||[]) if(r.reportId) outReportId=r.reportId;
+    log("connected · "+(d.productName||"device")+" · out reportId="+outReportId, LOG.ok);
+  }catch(e){
+    log("connect failed: "+e.message, LOG.err);
+    const linux=/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent);
+    connError(linux?"Found the K11, but Linux wouldn't let the browser open it. You probably need to add a udev rule once."
+      :"Couldn't open the K11 ("+e.message+"). Close FiiO's updater and any other tab using it, reconnect the USB cable, and try again.", linux);
+  }finally{ setBusy(false); if(device) setConnected(true); }
 }
-async function disconnect(){ try{ if(device&&device.opened) await device.close(); }catch{} device=null; setConnected(false); log("disconnected"); }
+async function disconnect(){
+  const d=device; device=null; inbox=[]; if(waiter) waiter(null);
+  log("disconnected"); setConnected(false);
+  try{ if(d&&d.opened) await d.close(); }catch{}
+}
 
-// ===== read-only info ======================================================
+// ===== read-only link check ================================================
 async function readInfo(){
-  const box=$("inforows"); box.hidden=false; box.innerHTML="";
-  const add=(k,v)=>{ box.insertAdjacentHTML("beforeend",`<dt>${k}</dt><dd>${v}</dd>`); };
+  const box=$("inforows"); box.replaceChildren(); setBusy(true);
   try{
-    const r5=await xfer(C_FLASHSZ);
-    if(r5&&r5.marker===MARK_DEV){ const dv=new DataView(r5.payload.buffer,r5.payload.byteOffset); add("min write addr", hx(dv.getUint32(0,true))); }
-    else add("cmd 5", r5?("marker "+r5.marker):"no response");
-    const r1=await xfer(C_INFO_A);
-    add("info", r1&&r1.marker===MARK_DEV?toHex(r1.payload.subarray(0,16)):"none");
-    glyph("g-info","done"); oled("LINK OK","device responding"); log("info read OK", LOG.ok);
-  }catch(e){ add("error",e.message); glyph("g-info","error"); oled("LINK ERR",e.message); log("info failed: "+e.message, LOG.err); }
+    row(box,"app base",hx(await checkBase())+" ✓","text-ok");
+    const r=await xfer(C_INFO_A); row(box,"info",r&&r.marker===MARK_DEV?toHex(r.payload.subarray(0,16)):"none");
+    glyph("g-info","done"); oled("LINK OK","K11 is responding"); log("link check OK", LOG.ok);
+  }catch(e){
+    row(box,"problem",e.message,"text-err"); row(box,"try","Reconnect the USB cable, enter upgrade mode again, then reconnect.");
+    glyph("g-info","error"); oled("LINK ERR",e.message); log("link check failed: "+e.message, LOG.err);
+  }finally{ setBusy(false); }
+}
+
+// ===== firmware file =======================================================
+function clearFirmware(){
+  firmware=null; $("hexrows").replaceChildren(); $("hexrows").hidden=true; glyph("g-fw","idle");
+  $("confirmPanel").hidden=true; $("flashRow").hidden=false; setStatus("");
+}
+async function loadHex(f){
+  if(!f||busy||!device) return;
+  clearFirmware(); $("fileMsg").textContent="";
+  try{
+    const fw=parseHex(await f.text()); checkImage(fw);
+    fw.nameOk=/k11/i.test(f.name)&&/r2r/i.test(f.name); firmware=fw;
+    const m=f.name.match(/([mv]\d+)/i); fwLabel=m?m[1].toUpperCase():"FW";
+    const box=$("hexrows"); row(box,"file",f.name); row(box,"start",hx(fw.start)+" ✓","text-ok");
+    row(box,"size",fw.data.length+" B · "+(fw.data.length/1024).toFixed(1)+" KB");
+    if(fw.gaps) row(box,"gaps",fw.gaps+" B, filled with FF");
+    if(!fw.nameOk) row(box,"check","The name doesn't say K11 R2R. Make sure it's for your model.","text-warn");
+    glyph("g-fw","done"); oled(fwLabel+" READY",(fw.data.length/1024).toFixed(0)+" KB · ready");
+    log("loaded "+f.name+" · "+fw.data.length+" bytes @ "+hx(fw.start), LOG.ok);
+  }catch(e){
+    $("fileMsg").textContent="Can't use "+f.name+": "+e.message; glyph("g-fw","error");
+    oled("FILE ERR","not loaded"); log("file rejected: "+e.message, LOG.err);
+  }
+  renderControls();
 }
 
 // ===== flash ===============================================================
 function flashIntent(){
-  if(!firmware){ setStatus("Load a .hex first.","err"); return; }
-  const pageSize=parseInt($("pagesize").value,10)||2048; const {start,data}=firmware;
-  if(start!==APP_BASE){ setStatus("Start "+hx(start)+" ≠ app base "+hx(APP_BASE)+" — not a K11 R2R image.","err"); return; }
-  const npages=Math.ceil(data.length/pageSize);
-  if(npages>255){ setStatus("page count "+npages+" > 255 — wrong page size?","err"); return; }
+  if(!device||!firmware) return;
   setStatus("");
-  $("confirmSummary").textContent="Erase "+npages+" pages × "+pageSize+" B · write "+data.length+" B → "+hx(start);
+  const len=firmware.data.length;
+  $("confirmSummary").textContent=fwLabel+" · erase "+Math.ceil(len/PAGE)+" pages × "+PAGE+" B · write "+len+" B → "+hx(firmware.start);
+  $("confirmName").hidden=firmware.nameOk;
   $("flashRow").hidden=true; $("confirmPanel").hidden=false;
 }
 function flashCancel(){ $("confirmPanel").hidden=true; $("flashRow").hidden=false; }
 
 async function doFlash(){
-  $("confirmPanel").hidden=true;
-  const pageSize=parseInt($("pagesize").value,10)||2048; const {start,data}=firmware;
-  const npages=Math.ceil(data.length/pageSize);
-  setBusy(true); glyph("g-flash","active");
+  if(busy||!device||!firmware) return;
+  const {start,data}=firmware, npages=Math.ceil(data.length/PAGE); let touched=false, ok=false;
+  $("confirmPanel").hidden=true; setBusy(true); glyph("g-flash","active");
   try{
-    setStatus("Erasing…","work"); oled("ERASING…", fwLabel+" · "+npages+" pages", {bar:0, mode:"WRITE"});
-    const pl=new Uint8Array(9); const dv=new DataView(pl.buffer);
+    setStatus("Checking the K11…","work"); await checkBase();
+
+    setStatus("Erasing and writing takes about two minutes. Don't unplug the K11 or close this tab.","work");
+    oled("ERASING…", fwLabel+" · "+npages+" pages", {bar:0, mode:"WRITE"});
+    const pl=new Uint8Array(9), dv=new DataView(pl.buffer);
     dv.setUint32(0,start,true); pl[4]=npages; dv.setUint32(5,data.length,true);
-    const er=await xfer(C_ERASE,pl,true,10000);
-    if(!(er&&er.marker===MARK_DEV&&er.payload[0]===0x01)) throw new Error("erase failed: "+(er?toHex(er.payload.subarray(0,4)):"no response"));
+    touched=true; const er=await xfer(C_ERASE,pl,15000);
+    if(!(er&&er.marker===MARK_DEV&&er.payload[0]===0x01)) throw new Error("erase not confirmed ("+describe(er)+")");
     log("erased "+npages+" pages", LOG.ok);
 
-    setStatus("Writing…","work");
     for(let off=0; off<data.length; off+=CHUNK){
-      await xfer(C_WRITE, data.subarray(off,off+CHUNK), false);
-      if((off%(CHUNK*32))===0 || off+CHUNK>=data.length){
-        const pct=Math.min(100,Math.round((off+CHUNK)/data.length*100));
-        setStatus("Writing… "+pct+"%","work"); oled("WRITE "+pct+"%", (off+CHUNK>=data.length?data.length:off+CHUNK)+" / "+data.length+" B", {bar:pct});
-      }
+      await sendRaw(C_WRITE, data.subarray(off,off+CHUNK));
+      const sent=Math.min(off+CHUNK,data.length);
+      if(off%(CHUNK*32)===0 || sent===data.length){ const pct=Math.floor(sent/data.length*100); oled("WRITE "+pct+"%", sent+" / "+data.length+" B", {bar:pct}); }
     }
-    const fin=await armReceive(5000);
-    if(!(fin&&fin.marker===MARK_DEV&&fin.payload[0]===0x02)) throw new Error("final status not OK: "+(fin?toHex(fin.payload.subarray(0,4)):"no response")+" — do NOT power off; re-enter upgrade mode and retry");
-    log("write verified (status 02 02)", LOG.ok);
-    if($("jump").checked){ await xfer(C_JUMP,null,false); log("jump (cmd 4) sent", LOG.ok); }
-    glyph("g-flash","done"); oled("DONE ✓", "verified · "+fwLabel, {bar:100});
-    setStatus("Done ✓  On the K11: short-press the knob → Y to exit upgrade mode.","ok");
-    $("again").hidden=false;
+    const fin=await receive(10000);        // may already be queued
+    if(!(fin&&fin.marker===MARK_DEV&&fin.payload[0]===0x02)) throw new Error("the K11 didn't confirm the write ("+describe(fin)+")");
+    log("K11 confirmed the write (status 02 02)", LOG.ok); ok=true;
+    glyph("g-flash","done"); oled("DONE ✓", "K11 confirmed · "+fwLabel, {bar:100});
+    setStatus("Done ✓  On the K11: short-press the knob → Y to restart into the new firmware.","ok");
   }catch(e){
-    glyph("g-flash","error"); oled("FLASH ERR", e.message.slice(0,42)); setStatus("Flash error: "+e.message,"err"); log("FLASH ERROR: "+e.message, LOG.err);
-  }finally{ setBusy(false); $("flashRow").hidden=false; }
-}
-
-function setBusy(b){ busy=b; for(const id of ["connect","disconnect","info","hex","flash"]){ const e=$(id); if(e) e.disabled=b; } if(!b) setConnected(!!device); renderNav(); }
-function refreshFlash(){ $("flash").disabled=!(device&&firmware); renderNav(); }
-
-async function loadHex(f){
-  if(!f) return;
-  try{
-    firmware=parseHex(await f.text());
-    const m=f.name.match(/([mv]\d+)/i); fwLabel=m?m[1].toUpperCase():"FW";
-    const box=$("hexrows"); box.hidden=false; box.innerHTML="";
-    const add=(k,v,tone)=>{ box.insertAdjacentHTML("beforeend",`<dt>${k}</dt><dd class="${tone?'text-'+tone:''}">${v}</dd>`); };
-    add("file",f.name); add("start",hx(firmware.start));
-    add("size",firmware.data.length+" B · "+(firmware.data.length/1024).toFixed(1)+" KB");
-    const good=firmware.start===APP_BASE;
-    add("image", good?"app base ✓":"⚠ ≠ "+hx(APP_BASE), good?"ok":"err");
-    glyph("g-fw", good?"done":"error");
-    if(good) oled(fwLabel+" READY", (firmware.data.length/1024).toFixed(0)+" KB · ready");
-    log("loaded "+f.name+" · "+firmware.data.length+" bytes @ "+hx(firmware.start), LOG.ok);
-  }catch(e){ firmware=null; glyph("g-fw","error"); log("HEX parse error: "+e.message, LOG.err); }
-  refreshFlash();
+    log("FLASH ERROR: "+e.message, LOG.err); glyph("g-flash","error"); oled("FLASH ERR", touched?"see below":"nothing written");
+    setStatus("Flash failed: "+e.message+". "+(touched
+      ? "The bootloader wasn't touched. Put the K11 back in upgrade mode (power-cycle it if needed), then start over and flash again."
+      : "Nothing was erased or written. Reconnect the K11 in upgrade mode and start over."),"err");
+  }finally{
+    finished=true; $("again").textContent=ok?"↻ Flash another":"↻ Start over"; $("again").hidden=false; setBusy(false);
+  }
 }
 
 // ===== wire up =============================================================
+for(const id of MARKERS) $(id).dataset.n=$(id).textContent;
 if(!("hid" in navigator)){
   const c=$("connect"); c.disabled=true;
-  c.innerHTML='<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke-linecap="round" stroke-linejoin="round"/></svg> Browser not supported — use Chrome or Edge';
+  c.innerHTML='<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke-linecap="round" stroke-linejoin="round"/></svg> Not supported — use desktop Chrome or Edge';
   oled("UNSUPPORTED","needs WebHID",{mode:"—"});
 }else{
-  for(const id of MARKERS) $(id).dataset.n=$(id).textContent;
   $("connect").onclick=connect; $("disconnect").onclick=disconnect; $("info").onclick=readInfo;
   $("flash").onclick=flashIntent; $("confirmYes").onclick=doFlash; $("confirmNo").onclick=flashCancel;
   $("again").onclick=()=>location.reload();
-  $("clearlog").onclick=()=>{ $("log").textContent=""; };
-  $("hex").onchange=ev=>loadHex(ev.target.files[0]);
-  $("back").onclick=()=>{ if(!busy) goStep(step-1); };
+  $("hex").onchange=ev=>{ const f=ev.target.files[0]; ev.target.value=""; loadHex(f); };
+  $("back").onclick=()=>goStep(step-1);
   $("next").onclick=()=>goStep(step+1);
   // progress markers: go back to a completed step only
-  MARKERS.forEach((id,i)=>{ $(id).onclick=()=>{ if(!busy && i<step) goStep(i); }; });
-  // console overlay
-  const ov=$("consoleOverlay");
-  $("consoleToggle").onclick=()=>ov.classList.toggle("hidden");
-  $("consoleClose").onclick=()=>ov.classList.add("hidden");
+  MARKERS.forEach((id,i)=>{ $(id).onclick=()=>{ if(!busy && !finished && i<step) goStep(i); }; });
   // drag + drop
   const drop=$("drop");
   ["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("border-primary/60","bg-primary/5");}));
   ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("border-primary/60","bg-primary/5");}));
-  drop.addEventListener("drop",e=>{ if(device&&e.dataTransfer.files[0]) loadHex(e.dataTransfer.files[0]); });
+  drop.addEventListener("drop",e=>loadHex(e.dataTransfer.files[0]));
   navigator.hid.addEventListener("disconnect",e=>{ if(device&&e.device===device) disconnect(); });
+  addEventListener("beforeunload",e=>{ if(busy&&step===3) e.preventDefault(); });
   setConnected(false);
-  goStep(0);
   log("ready. Put the K11 in upgrade mode, then Connect.");
 }
+$("clearlog").onclick=()=>{ $("log").textContent=""; };
+$("consoleToggle").onclick=()=>$("consoleOverlay").classList.toggle("hidden");
+$("consoleClose").onclick=()=>$("consoleOverlay").classList.add("hidden");
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2438bc9e21fa4e1a8b2c4627d92adc4d"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

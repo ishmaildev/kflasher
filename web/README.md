@@ -14,20 +14,37 @@ Live at **[kflasher.ishmail.dev](https://kflasher.ishmail.dev)**.
 2. Put the K11 into upgrade mode so it enumerates as **GD32 USB IAP in FS Mode**
    (VID `0x28E9`, PID `0x028B`).
 3. Click **Connect**, pick the device in the browser prompt.
-4. Load a firmware `.hex`, confirm, flash. The page erases the app region, writes
-   62 bytes per HID report, and reports progress; the 32 KB bootloader at
-   `0x08000000` is never touched.
+4. Load the `.hex` from FiiO's K11 R2R firmware package, confirm, flash. It takes
+   about two minutes.
+5. When it's done, short-press the K11's knob → **Y** to restart.
 
 WebHID needs a **secure context** — serve over `https://` or `http://localhost`.
 Opening `index.html` as a `file://` URL will not work.
 
+### Linux
+
+Linux usually blocks browsers from opening USB HID devices. If the page finds the
+K11 but can't open it, add a udev rule for the K11's upgrade mode:
+
+```bash
+echo 'KERNEL=="hidraw*", ATTRS{idVendor}=="28e9", ATTRS{idProduct}=="028b", MODE="0660", TAG+="uaccess"' | sudo tee /etc/udev/rules.d/70-fiio-k11.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger
+```
+
+Then unplug the K11, plug it back in, and enter upgrade mode again. Snap and
+Flatpak browsers may still be blocked by their sandbox.
+
 ## Safety
 
 - Flashing writes only the application region (`0x08008000` and up). The
-  bootloader is left intact, so a bad flash is recoverable by re-entering
-  upgrade mode and flashing a known-good `.hex`.
-- The page never jumps to the new firmware automatically — the device is left in
-  the bootloader after writing. Power-cycle to boot the new image.
+  bootloader is left intact, so a failed flash should be recoverable by
+  re-entering upgrade mode and flashing a known-good `.hex`.
+- Before erasing, the page checks that the K11 answers with the expected app base.
+- Files that are damaged, incomplete, or not bootable are rejected. The page
+  **can't tell similar FiiO models apart**, so check the file is for the K11 R2R.
+- The page never jumps to the new firmware by itself; you restart from the knob.
+- The live site uses Cloudflare's cookieless page analytics and Google Fonts.
+  Firmware files are never uploaded.
 - Firmware `.hex` files are **not** redistributed here. Use the official FiiO
   release for your unit.
 
@@ -39,6 +56,7 @@ Play CDN). Build locally:
 ```bash
 npm install
 npm run build        # writes styles.css (gitignored)
+npm test             # parser and flash flow against a simulated K11
 ```
 
 `styles.css` and `node_modules/` are gitignored; the build regenerates them.
@@ -62,5 +80,6 @@ CF serves everything in `web/` (`index.html`, built `styles.css`, `og.png`,
 | `src/input.css`     | Tailwind source (theme tokens, components)      |
 | `tailwind.config.js`| Tailwind config (content, colors, fonts)        |
 | `package.json`      | build/watch scripts                             |
+| `test.mjs`          | tests for the page's script (Node, no dependencies) |
 | `_headers`          | Cloudflare Pages response headers               |
 | `og.png`            | Open Graph preview image                        |
