@@ -1,0 +1,53 @@
+name: Kflasher error
+description: Something went wrong connecting to, checking or flashing your K11 R2R.
+title: "[Error] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If a flash failed, you can usually put the K11 back in upgrade mode and try again: hold the knob for about 2 seconds, choose **UPDATE**, then **Y**.
+
+        Issues are public, so don't include anything private.
+  - type: textarea
+    id: report
+    attributes:
+      label: Error report
+      description: On the Kflasher page, click **Copy report** and paste it here. If you've already left that page, write down what you remember of the error.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What were you doing when it happened?
+      placeholder: For example, I pressed Flash firmware and it stopped at about 40%.
+    validations:
+      required: true
+  - type: dropdown
+    id: device-state
+    attributes:
+      label: What is the K11 doing now?
+      options:
+        - Working normally
+        - Showing the upgrade screen (RETURN)
+        - Turns on but doesn't work properly
+        - Won't turn on
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system
+      description: On Linux, include the distribution and how the browser was installed (package, Snap or Flatpak).
+      placeholder: Windows 11, macOS 15, Ubuntu 24.04 with Chrome from a .deb
+    validations:
+      required: true
+  - type: checkboxes
+    id: model
+    attributes:
+      label: Model
+      options:
+        - label: This is a K11 R2R, not the regular K11
+          required: true
